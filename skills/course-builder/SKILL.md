@@ -41,7 +41,9 @@ Also find out where the course lives, if the request does not say.
    prints.
 9. **Build the website.** For a Markdown course, run this skill's `build-site.sh`
    (`sh <skill folder>/build-site.sh <course folder> <course folder>/site`). It writes one page per chapter and
-   part, and takes the colours from the `Style preset:` line in the learner brief. It is plain code, so do not
+   part, and takes the colours and fonts from the `Style preset:` line in the learner brief. The profile's `theme`
+   and `language` and a preset's `density` do not reach the site yet: it opens in the device's theme and keeps
+   its light and dark button, so do not tell the learner otherwise. It is plain code, so do not
    write or edit the HTML yourself: change the Markdown and run it again. The learner brief is left off the site,
    and every line under `## Sources` is shown on it, so put anything a reader needs there or in a chapter.
 10. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then

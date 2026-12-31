@@ -42,7 +42,9 @@ You get an overview page, a table of contents, and for each chapter an opening p
 a finish page with the quiz. A chapter or part page has the table of contents on the left with a small graph
 of the pages around it, a list of the page's sections on the right, what you can do after at the top, and the
 sources at the bottom. Quiz answers stay closed until you open them. The pages follow your device's light or
-dark setting, and a button switches between them. The links are relative, so you can open the pages from any
+dark setting, and a button switches between them. The `theme`, `language` and `density` settings in your learner
+profile and style preset do not reach the website yet, so it opens in your device's theme even if your profile
+says `light` or `dark`. The links are relative, so you can open the pages from any
 folder or put them on any web server.
 
 The command builds into a new or empty folder, or over a site it built before. It leaves any other folder

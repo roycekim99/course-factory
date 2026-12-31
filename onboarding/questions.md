@@ -96,6 +96,8 @@ what you want to. 'Nothing' is a fine answer."
 - Why: these change the page more than any preference does, and nobody should have to fail first to get them.
 - Changes: `needs`, `language`, `theme`, and `style` if they ask for a different look.
 - Default: nothing, the learner's own language, theme follows the device.
+- On the website: `theme`, `language` and a preset's `density` do not reach it yet. It opens in the device's
+  theme and keeps its light and dark button.
 
 ## Where the answers go
 

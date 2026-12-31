@@ -5,6 +5,6 @@ first_help: example       # diagram | example | explanation | experiment
 session_minutes: 45
 checks: questions         # questions | build | explain
 needs: ""                 # in the learner's own words, or empty
-language: en
-theme: device             # device | light | dark
+language: en              # does not reach the website yet
+theme: device             # device | light | dark; the website does not read it yet and opens in the device theme
 style: auto               # auto picks a preset from the topic; or a name in styles/presets, or default
