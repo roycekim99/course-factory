@@ -1,4 +1,5 @@
 """The render step: a course folder in, a course site out."""
+import io
 import shutil
 import socket
 import subprocess
@@ -6,6 +7,7 @@ import sys
 import tempfile
 import time
 import unittest
+from contextlib import redirect_stderr
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
@@ -19,6 +21,7 @@ EXAMPLE = ROOT / "examples" / "git-basics"
 PAGES = 12
 BUILD_P95_SECONDS = 0.5          # about 0.03 s on a laptop; the room is for a busy CI runner
 CONTENT_READS = 1                # each course file is read once
+SOURCES_SPLITS = 1               # the Sources section is split by chapter once per build, not once per page
 
 
 class Page(HTMLParser):
@@ -174,16 +177,66 @@ class CourseText(unittest.TestCase):
         self.assertNotIn("&amp;#x27;", text)
         self.assertNotIn("&amp;amp;", text)
 
-    def test_every_sources_line_is_at_the_bottom_of_the_pages(self):
-        self.edit("README.md", "## Sources\n",
-                  "## Sources\n\n- [Book](https://example.org/a_(b)) (chapter 2)\n")
+    def test_sources_are_at_the_bottom_of_the_pages(self):
+        self.edit("README.md", "### Chapter 2: Try an idea without breaking what works\n",
+                  "### Chapter 2: Try an idea without breaking what works\n\n"
+                  "- [Book](https://example.org/a_(b)) (chapter 2)\n")
         pages = [t for t in self.built() if 'id="sources"' in t]
         self.assertEqual(len(pages), PAGES - 1)          # all but the table of contents
         for text in pages:
             bottom = text[text.index('id="sources"'):]
-            for line in ("From the Pro Git book:", "You need Git 2.28 or newer", 'href="https://example.org/a_(b)"',
-                         "(chapter 2)"):
-                self.assertIn(line, bottom)
+            self.assertIn("From the Pro Git book.", bottom)
+            self.assertIn("You need Git 2.28 or newer", bottom)
+        bottom = (self.out / "chapter-2.html").read_text(encoding="utf-8")
+        bottom = bottom[bottom.index('id="sources"'):]
+        self.assertIn('href="https://example.org/a_(b)"', bottom)
+        self.assertIn("(chapter 2)", bottom)
+
+    def sources(self, name):
+        text = (self.out / name).read_text(encoding="utf-8")
+        return text[text.index('id="sources"'):] if 'id="sources"' in text else ""
+
+    def test_a_chapter_page_shows_only_its_own_sources(self):
+        build.build(self.course, self.out)
+        first = ("Getting-Started-What-is-Git", "Git-Basics-Recording-Changes")
+        second = ("Git-Branching-Branches-in-a-Nutshell", "Git-Branching-Basic-Branching-and-Merging")
+        pages = {1: ["chapter-1.html", *(p.name for p in self.out.glob("1-*.html"))],
+                 2: ["chapter-2.html", *(p.name for p in self.out.glob("2-*.html"))]}
+        self.assertGreater(len(pages[1]), 1)
+        self.assertGreater(len(pages[2]), 1)
+        for num, mine, others in ((1, first, second), (2, second, first)):
+            for name in pages[num]:
+                bottom = self.sources(name)
+                for link in mine:
+                    self.assertIn(link, bottom, name)
+                for link in others:
+                    self.assertNotIn(link, bottom, name)
+                self.assertNotIn("<h3>Chapter", bottom, name)
+        overview = self.sources("index.html")
+        for link in first + second:
+            self.assertIn(link, overview)
+        self.assertIn("Chapter 1: Save versions of your work", overview)
+
+    def test_a_chapter_with_no_sources_of_its_own_shows_none(self):
+        self.edit("README.md", "### Chapter 2: Try an idea without breaking what works\n", "### Further reading\n")
+        build.build(self.course, self.out)
+        self.assertIn("Getting-Started-What-is-Git", self.sources("chapter-1.html"))
+        for name in ["chapter-2.html", *(p.name for p in self.out.glob("2-*.html"))]:
+            self.assertEqual(self.sources(name), "", name)
+        self.assertIn("Git-Branching-Branches-in-a-Nutshell", self.sources("index.html"))
+        self.assertNotIn("Git-Branching-Branches-in-a-Nutshell", self.sources("chapter-1.html"))
+
+    def warned(self, name):
+        with redirect_stderr(io.StringIO()) as err:
+            build.markdown_course.convert(self.course, self.tmp / name)
+        return err.getvalue()
+
+    def test_chapters_with_no_sources_are_named_in_one_line(self):
+        self.assertEqual(self.warned("whole"), "")
+        self.edit("README.md", "### Chapter 1:", "### Chapter One:")
+        self.edit("README.md", "### Chapter 2:", "### Chapter 9:")
+        self.assertEqual(self.warned("bare"), "README.md: no sources for chapter 1, 2; "
+                                              "put their links under a '### Chapter N' heading\n")
 
     def test_learner_brief_stays_off_the_site(self):
         self.edit("README.md", "## Learner brief\n", "## Learner brief\n\n- Secret: zebra-7\n")
@@ -269,8 +322,13 @@ class Metrics(unittest.TestCase):
                 start = time.perf_counter()
                 build.build(EXAMPLE, Path(tmp) / str(i))
                 times.append(time.perf_counter() - start)
-            with mock.patch.object(Path, "read_text", read):
+            split = mock.Mock(wraps=build.markdown_course.chapter_sources)
+            with mock.patch.object(Path, "read_text", read), \
+                    mock.patch.object(build.markdown_course, "chapter_sources", split):
                 names = build.build(EXAMPLE, Path(tmp) / "counted")
+            # a learner's own course has no link out to the public gallery
+            self.assertNotIn("Back to course examples", (Path(tmp) / "counted" / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(split.call_count, SOURCES_SPLITS)
         times.sort()
         p50, p95 = times[9], times[18]
         print(f"\nrender git-basics: {len(names)} pages, p50 {p50 * 1000:.0f} ms, p95 {p95 * 1000:.0f} ms")

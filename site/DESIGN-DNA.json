@@ -1,0 +1,263 @@
+{
+  "meta": {
+    "name": "Course factory",
+    "description": "A friendly static site for course-building skills and worked chapters.",
+    "source_references": [
+      "https://www.feynman.is/",
+      "https://jakub.kr/writing/details-that-make-interfaces-feel-better",
+      "FDE course v2",
+      "docs/research.md",
+      "styles/default.yaml",
+      "styles/presets/*.yaml"
+    ],
+    "created_at": "2026-12-30"
+  },
+  "design_system": {
+    "color": {
+      "source_measurement": {
+        "source": {
+          "file": "feynman-reference.png",
+          "width": 1440,
+          "height": 1040
+        },
+        "measurement": {
+          "k": 8,
+          "sampling": {
+            "method": "deterministic_stratified",
+            "max_pixels": 160000,
+            "sampled_pixels": 160000
+          }
+        },
+        "palette": [
+          {
+            "hex": "#fcf5e2",
+            "coverage": 0.7583,
+            "role": "background"
+          },
+          {
+            "hex": "#282d34",
+            "coverage": 0.2054,
+            "role": "text"
+          },
+          {
+            "hex": "#a4b885",
+            "coverage": 0.0208,
+            "role": "accent"
+          },
+          {
+            "hex": "#636d64",
+            "coverage": 0.0154,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#28bd3f",
+            "coverage": 0.0001,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#fab92e",
+            "coverage": 0.0001,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#f75d56",
+            "coverage": 0.0001,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#b2892f",
+            "coverage": 0,
+            "role": "unassigned"
+          }
+        ],
+        "measured": true
+      },
+      "light": {
+        "background": "#ffffff",
+        "surface": "#f4f6f8",
+        "text": "#1a1d21",
+        "muted": "#545b66",
+        "accent": "#1d4ed8"
+      },
+      "dark": {
+        "background": "#0f1115",
+        "surface": "#181b21",
+        "text": "#e8eaed",
+        "muted": "#a3abb8",
+        "accent": "#7ea6ff"
+      },
+      "contrast_strategy": "Text, muted text and links pass 4.5:1 on the two preset surfaces.",
+      "source": "styles/default.yaml and styles/presets/*.yaml",
+      "surface_roles": {
+        "background": "Reading surface and controls",
+        "surface": "Cover background, command, install prompt and how-it-was-built panel",
+        "edge": "Neutral table rules and fine inset image outlines",
+        "accent": "Links, focus, primary action and data"
+      },
+      "implementation_measurement": {
+        "source": {
+          "file": "index-1280.png",
+          "width": 1280,
+          "height": 2530
+        },
+        "measurement": {
+          "k": 8,
+          "sampling": {
+            "method": "deterministic_stratified",
+            "max_pixels": 160000,
+            "sampled_pixels": 160000
+          }
+        },
+        "palette": [
+          {
+            "hex": "#fbfcfc",
+            "coverage": 0.6943,
+            "role": "background"
+          },
+          {
+            "hex": "#c8c3c1",
+            "coverage": 0.1151,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#aa9889",
+            "coverage": 0.0541,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#192829",
+            "coverage": 0.0344,
+            "role": "text"
+          },
+          {
+            "hex": "#0f526d",
+            "coverage": 0.0335,
+            "role": "accent"
+          },
+          {
+            "hex": "#5f6c79",
+            "coverage": 0.03,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#4a4ebe",
+            "coverage": 0.0214,
+            "role": "unassigned"
+          },
+          {
+            "hex": "#84372e",
+            "coverage": 0.0173,
+            "role": "unassigned"
+          }
+        ],
+        "measured": true
+      }
+    },
+    "typography": {
+      "font_families": {
+        "heading": "Preset heading",
+        "body": "Preset body",
+        "mono": "Preset code"
+      },
+      "type_scale": {
+        "home_display": {
+          "size": "35 to 72px",
+          "weight": 750,
+          "line_height": 1.02,
+          "tracking": "-.065em"
+        },
+        "chapter_display": {
+          "size": "34 to 62px",
+          "weight": 700,
+          "line_height": 1.05,
+          "tracking": "-.045em"
+        },
+        "home_section": {
+          "size": "32 to 46px",
+          "weight": 700
+        },
+        "chapter_section": {
+          "size": "27 to 36px",
+          "weight": 700
+        },
+        "body": {
+          "size": "16 to 18px",
+          "weight": 400,
+          "line_height": 1.6
+        },
+        "control": {
+          "size": "14px",
+          "weight": 650
+        }
+      },
+      "notes": "Display serif follows the preset. Balance headings, pretty-wrap paragraphs and align numeric table content with tabular figures."
+    },
+    "spacing": {
+      "base_unit": "4px",
+      "scale": [
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        40,
+        48,
+        64,
+        88
+      ],
+      "chapter_gaps_by_density": {
+        "compact": "40px",
+        "regular": "48px",
+        "roomy": "56px"
+      }
+    },
+    "layout": {
+      "frame": "72rem",
+      "gutter": "22 to 72px",
+      "hero_stack": "48rem",
+      "gallery_columns": "2 or 4"
+    },
+    "shape": {
+      "small": "8px",
+      "thumbnail": "12px",
+      "cover_image": "20px",
+      "cover_inset": "8px",
+      "cover": "28px"
+    },
+    "elevation": {
+      "controls": "0 0 0 1px rgb(0 0 0 / .08), 0 2px 3px rgb(0 0 0 / .07)",
+      "reading_panels": "Preset surface fill"
+    },
+    "motion": {
+      "duration": "150ms",
+      "easing": "cubic-bezier(.2, 0, 0, 1)",
+      "entry_offset": "6px",
+      "stagger": "45ms",
+      "press_scale": 0.97,
+      "reduced_motion": "Static"
+    },
+    "components": {
+      "cover": "Asymmetric split with text on a solid surface beside inset raster art",
+      "course_outline": "Numbered chapter list with a button that opens the course",
+      "how_it_was_built": "Native disclosures under the chapter list on a preset surface",
+      "gallery_link": "Image, field, course title and trailing arrow",
+      "command": "Code panel with a copy control and live status"
+    }
+  },
+  "design_style": {
+    "mood": "Friendly, direct and practical",
+    "composition": "Split landing hero, image-led gallery, illustrated workflow and final install section. Preset pages pair a split cover with a chapter list and a how-it-was-built panel.",
+    "imagery": "Original raster workshop still lifes with a field-specific palette, kept distinct from the visuals that teach.",
+    "grouping": "Whitespace, neutral rules, solid preset surfaces and image crops."
+  },
+  "visual_effects": {
+    "entry": "One-time stagger on cover copy and art",
+    "navigation": "CSS crossfade where supported",
+    "interaction": "Subtle crop zoom, arrow nudge and press feedback",
+    "parallax": false,
+    "custom_cursor": false,
+    "scroll_reveals": false
+  },
+  "composite_notes": "Feynman supplies the short pitch and install flow. Market research supplies the text, surface, accent and font tokens. The new still lifes add tactile depth with restrained chrome."
+}

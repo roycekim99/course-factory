@@ -1,6 +1,6 @@
 ---
 name: course-builder
-description: Build or rebuild a course on any topic, top down, with projects, visuals and quizzes. Use when the user asks to build a course, a curriculum, a learning path, a study site or a course chapter, or to rework an existing course.
+description: Build or rebuild a course on any topic, top down, with projects, visuals and quizzes. Use when the user asks to build a course, a curriculum, a learning path, a study site or a course chapter, or to rework an existing course, or wants to see what this skill does before picking a topic.
 ---
 
 # Course builder
@@ -8,13 +8,19 @@ description: Build or rebuild a course on any topic, top down, with projects, vi
 This is the entry point. It runs the other course skills in order. Do not write a chapter before the table of
 contents exists.
 
-## First, the learner
+## Step 0: no topic yet
 
 The paths below are inside this skill's folder.
 
+If the request names no topic and no course to rework, do not assume they want one built yet. Follow "Step 0" in
+`onboarding/questions.md`: say what this does in 3 lines and offer a) I have a topic, b) help me find one,
+c) show me a sample course first. Go on once they have a topic.
+
+## First, the learner
+
 1. Read `~/.config/course-factory/learner.yaml`.
-2. If it is not there, this is the first run: follow `onboarding/questions.md`, ask all seven in one message,
-   show the answers back, then save the file in the shape of `onboarding/learner-profile.example.yaml`.
+2. If it is not there, this is the first run: follow `onboarding/questions.md`, ask the seven questions in one message,
+   leaving out what the first message already answered, show the answers back, then save the file in the shape of `onboarding/learner-profile.example.yaml`.
 3. If it is there, ask only questions 1 and 2, skipping what the request already answers.
 4. Pick the style: `style` in the profile, or with `auto` the file in `styles/presets/` whose `for` line fits
    the topic, or `styles/default.yaml`. Read it and write its name in the learner brief. A learner who wants
@@ -45,7 +51,9 @@ Also find out where the course lives, if the request does not say.
    and `language` and a preset's `density` do not reach the site yet: it opens in the device's theme and keeps
    its light and dark button, so do not tell the learner otherwise. It is plain code, so do not
    write or edit the HTML yourself: change the Markdown and run it again. The learner brief is left off the site,
-   and every line under `## Sources` is shown on it, so put anything a reader needs there or in a chapter.
+   and every line under `## Sources` is shown on the overview. A chapter's pages show only the links under its
+   own `### Chapter N: <title>` heading there, plus any lines above the first `###` heading, so give every
+   chapter its own heading.
 10. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then
     publish the way the learner's project normally does.
 

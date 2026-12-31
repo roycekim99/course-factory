@@ -18,6 +18,7 @@ from urllib.parse import quote, unquote
 FENCE = re.compile(r"^\s*(```+|~~~+)\s*([\w+-]*)")
 ITEM = re.compile(r"^( *)([-*+]|\d+[.)])\s+(.*)$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
+CHAPTER_SOURCES = re.compile(r"###\s+Chapter\s+(\d+)\b")
 DETAILS = re.compile(r"^\s*<details[^>]*>\s*(?:<summary>(.*?)</summary>)?\s*(.*)$")
 ROW = re.compile(r"^\s*\|.*\|\s*$")
 RULER = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
@@ -265,6 +266,23 @@ def safe(body: str) -> str:
     return body.replace("{{", "&#123;&#123;").replace("<!-- viz:", "<!-- viz ")
 
 
+def chapter_sources(md: Markdown, lines: list[str]) -> dict[int, str]:
+    """The sources each chapter's pages show, by chapter number: the lines before
+    the first `###` heading, then the lines under that chapter's own
+    `### Chapter N` heading. A chapter with no lines of its own is left out."""
+    top: list[str] = []
+    own: dict[int, list[str]] = {}
+    here = top
+    for line in lines:
+        if line.startswith("### "):
+            m = CHAPTER_SOURCES.match(line)
+            here = own.setdefault(int(m.group(1)), []) if m else []
+        else:
+            here.append(line)
+    note = md.blocks(top)
+    return {n: note + md.blocks(mine) for n, mine in own.items() if any(x.strip() for x in mine)}
+
+
 def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str], list[dict]]:
     """The pages of one chapter and the roadmap nodes of its sub chapters: the
     opening page, one page per part, then the finish page with the quiz."""
@@ -335,13 +353,18 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
         if len(row) >= 3 and home and 1 <= int(home) <= len(chapters):
             questions[row[0]] = plain(row[1])
             chapters[int(home) - 1]["questions"].append(int(row[0]))
-    sources = md.blocks(named.get("Sources", []))
+    sources = md.blocks(named.get("Sources", []))          # the overview shows every line
+    own = chapter_sources(md, named.get("Sources", []))
+    bare = [str(c["num"]) for c in chapters if c["num"] not in own]
+    if sources and bare:
+        print(f"README.md: no sources for chapter {', '.join(bare)}; put their links under a '### Chapter N' heading",
+              file=sys.stderr)
 
     (out / "content").mkdir(parents=True)
     (out / "data").mkdir()
     nodes: list[dict] = []
     for ch in chapters:
-        pages, made = chapter_pages(md, ch, sources)
+        pages, made = chapter_pages(md, ch, own.get(ch["num"], ""))
         if made:          # a chapter starts where the chapters it needs end
             made[0]["needs"] = [chapters[x - 1]["steps"][-1] for x in ch["needs"]
                                 if x < ch["num"] and chapters[x - 1]["steps"]]
@@ -365,7 +388,7 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
         del c["file"]
     (out / "data" / "course.json").write_text(json.dumps({
         "title": title, "parts": [{"title": "Chapters", "chapters": chapters}], "questions": questions,
-        "sources_note": "The sources for this course. Go to them when you want more than this page gives you."}),
+        "sources_note": "The sources for this chapter. Go to them when you want more than this page gives you."}),
         encoding="utf-8")
     (out / "data" / "roadmap.json").write_text(json.dumps({"nodes": nodes}), encoding="utf-8")
     style = re.search(r"(?m)^\s*[-*]\s*Style preset:[ \t]*(\S+)", "\n".join(named.get("Learner brief", [])))

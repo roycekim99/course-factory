@@ -84,6 +84,7 @@ class Course:
         self.step_order = list(self.nodes)
         self.parts = data["parts"]
         self.title = title or data.get("title") or root.name
+        self.back: tuple[str, str] | None = None  # (address, text) of a link out of this course
         self.question_label = data.get("question_label", "Question")
         self.sources_note = data.get("sources_note", "Everything on this page was checked against these "
                                      "official pages. Go to them when you want more than this page gives you.")
@@ -265,8 +266,8 @@ def toc(course: Course, current: str | None) -> str:
         cur = ' is-current" aria-current="page' if current == href else ""
         return f'<a class="toc-home{cur}" href="{href}">{text}</a>'
 
-    out = ['<div class="toc" id="toc">', home("index.html", "Course overview"),
-           home("contents.html", "Table of contents")]
+    out = ['<div class="toc" id="toc">', home(*course.back) if course.back else "",
+           home("index.html", "Course overview"), home("contents.html", "Table of contents")]
     cur_ch = course.chapter_of.get(current, 1)
     for i, part in enumerate(course.parts, 1):
         out.append(f'<p class="side-title toc-part">{esc(part["title"])}</p>')
@@ -582,7 +583,7 @@ def preset_css(style: str | None) -> str:
 # ---------------------------------------------------------------- build
 
 def build(src: pathlib.Path, out: pathlib.Path, style: str | None = None,
-          title: str | None = None) -> list[str]:
+          title: str | None = None, back: tuple[str, str] | None = None) -> list[str]:
     """Write the site for the course in src into out and return the page names."""
     src, out = src.resolve(), out.resolve()
     if out == src or out in src.parents:
@@ -590,15 +591,17 @@ def build(src: pathlib.Path, out: pathlib.Path, style: str | None = None,
     if out.exists() and any(out.iterdir()) and not (out / MARKER).is_file():
         sys.exit(f"{out}: not empty and not a site this script built, so it is left alone")
     if (src / "data" / "course.json").is_file():
-        return build_source(src, out, style, title, {})
+        return build_source(src, out, style, title, {}, back)
     with tempfile.TemporaryDirectory() as tmp:
         made = markdown_course.convert(src, pathlib.Path(tmp))
-        return build_source(pathlib.Path(tmp), out, style or made["style"], title, made["files"])
+        return build_source(pathlib.Path(tmp), out, style or made["style"], title, made["files"], back)
 
 
 def build_source(root: pathlib.Path, out: pathlib.Path, style: str | None,
-                 title: str | None, files: dict[str, pathlib.Path]) -> list[str]:
+                 title: str | None, files: dict[str, pathlib.Path],
+                 back: tuple[str, str] | None = None) -> list[str]:
     course = Course(root, title)
+    course.back = back
     pages = {f"{n}.html": front_page(course, n, root) for n in ("index", "contents")}
     for pid in course.reading_order():
         pages[course.slug(pid)] = lesson_page(course, pid)

@@ -3,6 +3,8 @@ WORKDIR /src
 COPY README.md ./
 COPY site ./site
 COPY styles ./styles
+COPY render ./render
+COPY examples ./examples
 RUN python3 site/build.py --out /out
 
 FROM nginx:1.27-alpine

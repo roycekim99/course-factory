@@ -52,7 +52,8 @@ about 20 minutes of starting.
 - Call a thing by the same name every time.
 - Talk to "you". Full sentences that lead into each other. Lists only for real lists.
 - Straight to the point does not mean short: put the point first, then give the whole breakdown.
-- Sources: official pages for product facts, listed at the end of the page.
+- Sources: official pages for product facts, listed at the end of the page. In a Markdown
+  course, put them in the `README.md` under `## Sources`, below that chapter's `### Chapter N` heading.
 
 ## Fitting your build
 

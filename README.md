@@ -51,7 +51,10 @@ The command builds into a new or empty folder, or over a site it built before. I
 alone, so change the Markdown and run it again instead of editing the HTML.
 
 The learner brief in the course's `README.md` is left off the website, so what it says about you stays in
-the Markdown. Every line under `## Sources` is shown at the bottom of the pages.
+the Markdown. Under `## Sources`, put each chapter's links under its own `### Chapter N` heading. A chapter's pages
+show only that chapter's links, plus any lines you put above the first `###` heading, and the overview shows the
+whole list.
+If some chapters get no links, the build prints one line naming them.
 
 The colours and fonts follow the `Style preset:` line in the course's learner brief. `--style` on the command
 wins over that line and takes a preset name such as `finance` or the path of your own `.yaml` file. With no
@@ -83,7 +86,7 @@ Other options:
 ./install.sh --force                     # replace skills with the same names
 ```
 
-To do it by hand, copy the five folders (`-L` brings the interview, styles and templates with course-builder):
+To do it by hand, copy the five folders (`-L` brings the interview, styles, templates and example with course-builder):
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -91,7 +94,7 @@ cp -RL skills/* ~/.claude/skills/
 ```
 
 The script needs bash. On Windows, use WSL. `skills/course-builder` holds symlinks, so a copy made in a file
-manager can lose the interview, styles, templates and site builder.
+manager can lose the interview, styles, templates, example and site builder.
 
 ## Your first run
 
@@ -100,12 +103,15 @@ Start a new session in an empty folder and say what you want to learn:
 > Use the course-builder skill. I want to learn how DNS works. I know basic networking, and by the end I want
 > to be able to debug a domain that does not resolve.
 
+No topic yet? Say `Use the course-builder skill` and nothing else. The agent says what it does, then helps you
+find a topic or shows you a sample course first.
+
 The agent asks what it still needs to know, then gives you a table of contents and the first chapter. Read the
 chapter, say what to change, and ask for the next one.
 
 ## How it fits you
 
-The first time, the agent asks seven short questions about your goal, what you already know, how you like to
+The first time, the agent asks up to seven short questions about what you want from the course, what you already know, how you like to
 start, your time and anything that makes reading harder. You can skip any of them. It saves the answers that
 are about you to `~/.config/course-factory/learner.yaml`, which you can edit or delete, and later courses only
 ask about the goal and your starting point. The questions are in [onboarding/questions.md](onboarding/questions.md)
@@ -141,6 +147,7 @@ onboarding/             the first-run interview and an example profile
 styles/                 default and per-field style presets
 templates/              the fixed course shape
 examples/git-basics/    a small course made with them
+examples/<preset>/      a short course per style preset, plus extras like sailing, shown on the site with how it was built
 docs/                   the pipeline picture and the research
 scripts/check.sh        privacy scan and test install
 scripts/check-output.sh checks a generated course
@@ -148,7 +155,7 @@ scripts/build-site.sh   turns a course into a website
 render/                 the code and stylesheet behind it
 site/                   the project site's pages and its build script
 deploy/                 how the project site is put on a server
-tests/                  tests for the two builds
+tests/                  tests for the two builds and the first-run questions
 install.sh              installer
 CONTEXT.md              the words the skills use
 ```

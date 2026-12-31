@@ -1,13 +1,36 @@
 # The first-run interview
 
-Seven questions, about two minutes. The agent asks all of them in one message the first time, and only
+Seven questions, about two minutes. The agent asks them in one message the first time, and only
 questions 1 and 2 for later courses, because the other five are saved in the learner profile.
+
+## Step 0: no topic yet
+
+Some people start the skill only to see what it does. If the first message names no topic, do not ask the seven
+questions yet. Say this, or something close to it in their language:
+
+> I build you a course on a topic you choose, starting with the whole picture and then one part at a time.
+> Each part has a picture or an example where it helps, and a question to try before you see the answer.
+> I write one pilot chapter first, and you tell me what to change before I write the rest.
+>
+> - a. I have a topic
+> - b. Help me find one
+> - c. Show me a sample course first
+
+- a: ask for the topic, then go on to the questions.
+- b: ask what they do or what they have been curious about. From the answer, suggest 3 topics, one line each.
+  They pick one, change one or ask for others.
+- c: the sample is a small course about Git in this skill's `examples/git-basics` folder. Build it into a new
+  temporary folder (`sh <skill folder>/build-site.sh <skill folder>/examples/git-basics <new folder>`), tell them
+  to open its `index.html`, then offer a and b again.
+
+Skip step 0 when the message already names a topic or a course to rework. Skip the part of it they already
+answered: someone who says what they do but has no topic goes straight to the 3 suggestions.
 
 ## How the agent asks
 
 Open with this, or something close to it in the learner's language:
 
-> Before I build anything, I'd like to know how to make this work for you. There are seven short questions.
+> Before I build anything, I'd like to know how to make this work for you. I have a few short questions.
 > There are no wrong answers, skip any you like, and you can change any of them after you see the first chapter.
 
 Rules for the agent:
@@ -16,15 +39,16 @@ Rules for the agent:
 - Ask about what the person has done or wants, never about what kind of learner they are.
 - Do not score the answers or call them a style or a type.
 - Skipped question: use the default, say which one you used, and carry on. Never ask it again.
-- Skip anything the request already answered, and say what you took from it.
+- Do not ask what the person's first message already answered, on the first run too. Say what you took from
+  it, so they can correct it.
 - After the reply, show the profile back in plain sentences and ask if anything is off. That is the last step
   before the table of contents.
 
 ## The questions
 
-### 1. What would you like to be able to do when this is over?
+### 1. Is there something you want to do with this, or are you just curious?
 
-"A real thing you want to build, fix or decide is perfect. A rough idea is fine too."
+"Something you want to build, fix or decide helps. Just wanting to understand it is fine too."
 
 - Why: the goal picks the chapter project and what the course leaves out.
 - Changes: the project, the table of contents, the optional chapters. Goes in the course's learner brief.
@@ -56,7 +80,7 @@ Rules for the agent:
   them and the opening picture stays small.
 - Default: a.
 
-### 4. When something is not clicking, what do you reach for first?
+### 4. When something is hard to understand, what do you reach for first?
 
 - a. A drawing or diagram
 - b. An example worked from start to finish
@@ -77,7 +101,7 @@ Rules for the agent:
 - Changes: `session_minutes`, the size of each part, and whether optional chapters are cut to meet a date.
 - Default: 45 minutes, no date.
 
-### 6. How would you like to check that something stuck?
+### 6. How do you want to check that you remember it?
 
 - a. Quick questions with hidden answers
 - b. Small things to build or fix

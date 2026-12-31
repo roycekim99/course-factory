@@ -38,7 +38,7 @@ done
 
 listed=$(grep -oE '"path": "skills/[a-z-]+"' manifest.json | cut -d/ -f2 | tr -d '"' | sort)
 [ "$listed" = "$(ls skills | sort)" ] || { echo "manifest.json does not list exactly the folders in skills/"; fail=1; }
-for f in onboarding/questions.md styles/default.yaml templates/chapter.md check-output.sh; do
+for f in onboarding/questions.md styles/default.yaml templates/chapter.md examples/git-basics/README.md check-output.sh; do
   [ -f "$tmp/skills/course-builder/$f" ] || { echo "not installed: course-builder/$f"; fail=1; }
 done
 ./scripts/check-output.sh examples/git-basics >/dev/null || { echo "the example does not match the template"; fail=1; }
