@@ -222,8 +222,36 @@ class CourseText(unittest.TestCase):
         (self.course / "pic one.png").write_bytes(b"png")
         self.edit("01-save-your-work.md", "## The whole picture\n",
                   '## The whole picture\n\n<img src="pic one.png" alt="p">\n')
-        self.assertIn('src="files/pic one.png"', "".join(self.built("chapter-1.html")))
+        self.assertIn('src="files/pic%20one.png"', "".join(self.built("chapter-1.html")))
         self.assertTrue((self.out / "files" / "pic one.png").is_file())
+
+    def test_other_spellings_of_course_links_go_to_the_pages(self):
+        (self.course / "sub").mkdir()
+        self.edit("01-save-your-work.md", "## The whole picture\n",
+                  "## The whole picture\n\n[a](./README.md) [b](sub/../README.md#x) [c](%52EADME.md) "
+                  "[d](./02-try-an-idea.md)\n")
+        self.edit("README.md", "(02-try-an-idea.md)", "(./02%2Dtry-an-idea.md)")
+        text = "".join(self.built("chapter-1.html"))
+        for link in ('href="index.html">a<', 'href="index.html#x">b<', 'href="index.html">c<',
+                     'href="chapter-2.html">d<'):
+            self.assertIn(link, text)
+        self.assertFalse((self.out / "files").exists())
+
+    def test_percent_encoded_paths_find_their_files(self):
+        (self.course / "pic two.png").write_bytes(b"png")
+        self.edit("01-save-your-work.md", "## The whole picture\n",
+                  "## The whole picture\n\n![p](pic%20two.png)\n")
+        self.assertIn('src="files/pic%20two.png"', "".join(self.built("chapter-1.html")))
+        self.assertTrue((self.out / "files" / "pic two.png").is_file())
+
+    def test_style_preset_path_keeps_its_leading_dots(self):
+        readme = self.course / "README.md"
+        text = readme.read_text(encoding="utf-8")
+        for n, line in enumerate(("./mine.yaml", "`../x.yaml`.", "`finance.`")):
+            readme.write_text(text.replace("## Learner brief\n", f"## Learner brief\n\n- Style preset: {line}\n"),
+                              encoding="utf-8")
+            made = build.markdown_course.convert(self.course, self.tmp / str(n))
+            self.assertEqual(made["style"], ("./mine.yaml", "../x.yaml", "finance")[n])
 
 
 class Metrics(unittest.TestCase):

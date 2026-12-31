@@ -13,6 +13,7 @@ import json
 import pathlib
 import re
 import sys
+from urllib.parse import quote, unquote
 
 FENCE = re.compile(r"^\s*(```+|~~~+)\s*([\w+-]*)")
 ITEM = re.compile(r"^( *)([-*+]|\d+[.)])\s+(.*)$")
@@ -35,21 +36,23 @@ def plain(s: str) -> str:
 
 class Markdown:
     def __init__(self, folder: pathlib.Path, links: dict[str, str]):
-        self.folder, self.links = folder.resolve(), links
+        self.folder = folder.resolve()
+        self.links = {(self.folder / k).resolve(): v for k, v in links.items()}
         self.files: dict[str, pathlib.Path] = {}        # pictures to copy next to the pages
 
     def url(self, target: str) -> str:
         path, hash_, frag = target.partition("#")
-        if path in self.links:
-            return self.links[path] + hash_ + frag
         if re.match(r"(?i)\s*(javascript|data|vbscript):", target):
             return "#"
         if path and "://" not in path and not path.startswith(("/", "mailto:")):
-            file = (self.folder / path).resolve()
+            file = (self.folder / unquote(path)).resolve()
             if file.is_file() and self.folder in file.parents:
+                for page_file, page_url in self.links.items():
+                    if file.samefile(page_file):
+                        return page_url + hash_ + frag
                 rel = "files/" + file.relative_to(self.folder).as_posix()
                 self.files[rel] = file
-                return rel + hash_ + frag
+                return quote(rel) + hash_ + frag
         return target
 
     def inline(self, text: str) -> str:
@@ -234,11 +237,12 @@ def read_chapters(folder: pathlib.Path, rows: list[list[str]]) -> list[dict]:
         link = re.search(r"\[(.*?)\]\((.*?\.md)\)", row[1]) if len(row) > 1 else None
         if int(row[0]) != k or not link:
             sys.exit(f"README.md: table of contents row {k} needs the number {k} and a link to its .md file")
-        file = folder / link.group(2)
+        name = unquote(link.group(2))
+        file = folder / name
         if not file.is_file():
-            sys.exit(f"README.md: links to {link.group(2)}, which is not there")
+            sys.exit(f"README.md: links to {name}, which is not there")
         build, hours, needs, why = (row[2:] + [""] * 4)[:4]
-        chapters.append({"num": k, "title": plain(link.group(1)), "file": link.group(2), "build": plain(build),
+        chapters.append({"num": k, "title": plain(link.group(1)), "file": name, "build": plain(build),
                          "hours": plain(hours) or "?", "needs": [int(x) for x in re.findall(r"\d+", needs)],
                          "why": plain(why), "steps": [], "questions": []})
     if not chapters:
@@ -365,5 +369,5 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
         encoding="utf-8")
     (out / "data" / "roadmap.json").write_text(json.dumps({"nodes": nodes}), encoding="utf-8")
     style = re.search(r"(?m)^\s*[-*]\s*Style preset:[ \t]*(\S+)", "\n".join(named.get("Learner brief", [])))
-    name = style.group(1).strip("`.") if style else None
+    name = style.group(1).rstrip(".").strip("`").rstrip(".") if style else None
     return {"style": name if name and name != "auto" else None, "files": md.files}
