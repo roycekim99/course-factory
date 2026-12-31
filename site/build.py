@@ -3,7 +3,7 @@
 
 usage: python3 site/build.py [--out DIR]   (default: site/dist)
 
-The pages carry the preset's tokens as CSS variables and no rules that use them: the page design comes later.
+The pages use shared layout rules and carry their own preset tokens as CSS variables.
 """
 import argparse
 import html
@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "site" / "content"
 STYLES = ROOT / "styles"
+SITE = ROOT / "site"
 
 PAGE = """<!doctype html>
 <html lang="en" data-preset="{preset}" data-density="{density}">
@@ -24,16 +25,34 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<meta name="description" content="Five open-source skills for building a hands-on course with an AI coding agent.">
+<link rel="stylesheet" href="shared.css">
+{fonts}
 <style>
 :root {{ {light} }}
 @media (prefers-color-scheme: dark) {{ :root {{ {dark} }} }}
+{css}
 </style>
 </head>
 <body>
-{nav}<main>
-<h1>{title}</h1>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="frame">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Course factory</a>
+    <div class="nav-links">
+      <a href="{home}#how">How it works</a>
+      <a href="{home}#install">Install</a>
+    </div>
+  </nav>
+</header>
+<main class="frame" id="main" tabindex="-1">
+{heading}
 {body}
 </main>
+<footer class="frame site-footer">
+  <span>Course factory</span>
+  <a href="{home}#install">Install the skills</a>
+</footer>
 </body>
 </html>
 """
@@ -61,17 +80,17 @@ def read_content(path):
     return meta["title"], meta["style"], body.strip()
 
 
-def install_steps():
+def install_blocks():
     """The commands under "## Install" in the README, so the site cannot drift from it."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     section = readme.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
     blocks = re.findall(r"```bash\n(.*?)```", section, re.S)
     if not blocks:
         raise SystemExit("README.md: no install commands under '## Install'")
-    return "\n".join(f"<pre><code>{html.escape(block)}</code></pre>" for block in blocks)
+    return blocks
 
 
-def render(title, style, body, nav):
+def render(title, style, body, css, *, is_home=False):
     tokens = read_tokens(style)
 
     def variables(mode):
@@ -80,8 +99,15 @@ def render(title, style, body, nav):
             pairs += [(f"font-{k.split('.')[1]}", f'"{v}"') for k, v in tokens.items() if k.startswith("type.")]
         return " ".join(f"--{k}: {v};" for k, v in pairs)
 
-    return PAGE.format(preset=style, density=tokens["density"], title=html.escape(title),
-                       light=variables("light"), dark=variables("dark"), nav=nav, body=body)
+    title = html.escape(title)
+    fonts = ""
+    if is_home:
+        fonts = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
+                 'family=Inter:wght@400..800&amp;family=JetBrains+Mono&amp;display=swap">')
+    return PAGE.format(preset=style, density=tokens["density"], title=title, css=css, fonts=fonts,
+                       light=variables("light"), dark=variables("dark"), body=body,
+                       heading="" if is_home else f"<h1>{title}</h1>",
+                       home="" if is_home else "index.html")
 
 
 def build(out):
@@ -94,19 +120,27 @@ def build(out):
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
+    shutil.copyfile(SITE / "shared.css", out / "shared.css")
     examples = []
     for name in presets:
         title, style, body = read_content(CONTENT / "presets" / f"{name}.html")
         if style != name:
             raise SystemExit(f"{name}.html: style is '{style}', expected '{name}'")
-        nav = '<nav><a href="index.html">Course factory</a></nav>\n'
-        (out / f"{name}.html").write_text(render(title, style, body, nav), encoding="utf-8")
+        (out / f"{name}.html").write_text(render(title, style, body, ""), encoding="utf-8")
         examples.append(f'<li><a href="{name}.html">{html.escape(title)}</a></li>')
 
     title, style, body = read_content(CONTENT / "home.html")
-    body = body.replace("<!-- install -->", install_steps())
-    body = body.replace("<!-- examples -->", "<ul>\n" + "\n".join(examples) + "\n</ul>")
-    (out / "index.html").write_text(render(title, style, body, ""), encoding="utf-8")
+    blocks = install_blocks()
+    commands = [line.split(" #", 1)[0].rstrip() for line in blocks[0].splitlines()
+                if "--dry-run" not in line]
+    quickstart = html.escape("\n".join(commands))
+    install_steps = "\n".join(f"<pre><code>{html.escape(block.rstrip())}</code></pre>" for block in blocks)
+    body = body.replace("<!-- quickstart -->", f"<pre><code>{quickstart}</code></pre>")
+    body = body.replace("<!-- install -->", install_steps)
+    body = body.replace("<!-- examples -->", "\n".join(examples))
+    home_css = (SITE / "home.css").read_text(encoding="utf-8")
+    (out / "index.html").write_text(render(title, style, body, home_css, is_home=True),
+                                   encoding="utf-8")
 
 
 class Page(HTMLParser):
@@ -153,7 +187,8 @@ def main():
         return 1
     files = list(out.iterdir())
     size = sum(f.stat().st_size for f in files)
-    print(f"ok: {len(files)} pages, {size} bytes, {time.perf_counter() - start:.3f} s, links checked")
+    count = sum(f.suffix == ".html" for f in files)
+    print(f"ok: {count} pages, {size} bytes, {time.perf_counter() - start:.3f} s, links checked")
     return 0
 
 

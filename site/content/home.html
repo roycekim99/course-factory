@@ -1,32 +1,100 @@
 title: Course factory
 style: default
 
-<p>Course factory is a set of five skills for an AI coding agent. You tell the agent what you want to be able to
-do, and it builds a course that goes from the top down: the whole system first, then one part at a time. Each part
-comes with a small project and a question you have to answer before you see the answer.</p>
+<section class="hero" aria-labelledby="pitch">
+  <h1 id="pitch">Build a course for what you want to learn.</h1>
+  <p class="hero-intro">Five open-source skills turn a goal into a hands-on course, with chapters, visuals and quizzes.</p>
+  <div class="quickstart">
+    <div class="command-bar">
+      <span>Install with Bash</span>
+      <button type="button" id="copy-install" hidden>Copy</button>
+    </div>
+    <!-- quickstart -->
+    <span id="copy-status" class="sr-only" role="status"></span>
+  </div>
+  <div class="hero-actions">
+    <a class="button primary" href="#install">Get started <span aria-hidden="true">↓</span></a>
+    <a class="button" href="https://github.com/roycekim99/course-factory">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
 
-<h2 id="how">How I use it to learn something new</h2>
-<p>I built this to learn new material fast. I got tired of asking for the same shape every time, so I wrote it down
-as skills an agent can follow.</p>
-<ol>
-<li>I say what I want to learn and what I already know.</li>
-<li>The agent researches the topic and lays out the chapters.</li>
-<li>It writes one pilot chapter. I read it and say what does not work for me, and then it writes the rest.</li>
-<li>I open a chapter and have <a href="https://claude.ai/duet">Claude Duet</a> teach it to me as my instructor.</li>
-</ol>
-<p>Duet is Anthropic's agent app, and it needs a paid Claude plan. Attach the chapter file or paste its text, then
-ask by typing or with a voice message:</p>
-<blockquote><p>Teach me this page like an instructor. Go one part at a time, ask me the check before you move on,
-and do not show the answer until I try.</p></blockquote>
-<p>When an idea catches you, ask why it works, or ask for an example from your job. Say "back to the page" when
-you are done with the side question.</p>
+<figure class="course-preview" aria-labelledby="preview-label">
+  <figcaption id="preview-label"><span class="preview-mark" aria-hidden="true"></span> Git basics <span class="preview-caption">Course preview</span></figcaption>
+  <div class="preview-content">
+    <div class="preview-index">
+      <p>Chapters</p>
+      <ol>
+        <li class="current">Save your work</li>
+        <li>Try an idea</li>
+      </ol>
+    </div>
+    <div class="preview-chapter">
+      <h2>Save your work</h2>
+      <p>Make a change, tell Git what to include, then save it as a commit.</p>
+      <ol class="git-flow" aria-label="Steps to make a commit">
+        <li><span>Edit</span><code>notes.txt</code></li>
+        <li><span>Stage</span><code>git add</code></li>
+        <li><span>Save</span><code>git commit</code></li>
+      </ol>
+    </div>
+  </div>
+</figure>
 
-<h2 id="install">Install</h2>
-<p>You need an agent that reads skills folders, such as Claude Code, and bash. On Windows, use WSL.</p>
-<!-- install -->
-<p>Then start a session in an empty folder and say what you want to learn, for example: "Use the course-builder
-skill. I want to learn how DNS works."</p>
+<section class="home-section" aria-labelledby="how">
+  <div>
+    <h2 id="how">See the whole thing first.</h2>
+    <p>Royce uses the course factory to learn new subjects from the top down. He starts with a map of the topic and works through one piece at a time.</p>
+  </div>
+  <ol class="workflow">
+    <li><h3>Start with a goal</h3><p>Tell your agent what you want to be able to do and what you already know.</p></li>
+    <li><h3>Read the pilot chapter</h3><p>The agent researches the topic and maps the course. Try the first chapter and tell it where you got stuck before it writes the rest.</p></li>
+    <li><h3>Work through it with Duet</h3><p>To use <a href="https://claude.ai/duet">Claude Duet</a> as your instructor, attach the chapter file or paste its text. Ask Duet to teach one part at a time and let you try each check before it shows the answer.</p></li>
+  </ol>
+</section>
 
-<h2 id="examples">Example pages by field</h2>
-<p>Each field has its own style preset. These short pages show the shape of a chapter in each one.</p>
-<!-- examples -->
+<section class="home-section" aria-labelledby="install">
+  <div>
+    <h2 id="install">Install the skills</h2>
+    <p>Use the Bash commands above to install for Claude Code. On Windows, run them in WSL.</p>
+    <a class="text-link" href="#pitch">Back to the command <span aria-hidden="true">↑</span></a>
+  </div>
+  <div>
+    <h3>Start your first course</h3>
+    <p>Open your agent in an empty folder and tell it what you want to learn.</p>
+    <blockquote>Use the course-builder skill. I want to learn how Git branches work so I can try a change and go back if it fails.</blockquote>
+    <details class="install-details">
+      <summary>More install options</summary>
+      <p>Preview the install, choose a different skills folder, or copy the folders by hand.</p>
+      <!-- install -->
+    </details>
+  </div>
+</section>
+
+<details class="preset-links">
+  <summary>Browse style presets</summary>
+  <ul>
+    <!-- examples -->
+  </ul>
+</details>
+
+<script>
+const copyButton = document.querySelector("#copy-install");
+const command = document.querySelector(".quickstart code");
+const copyStatus = document.querySelector("#copy-status");
+
+if (navigator.clipboard) {
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      copyButton.textContent = "Copied";
+      copyStatus.textContent = "Install commands copied.";
+    } catch {
+      copyButton.textContent = "Copy";
+      copyStatus.textContent = "Select the commands and copy them manually.";
+      const selection = window.getSelection();
+      selection.selectAllChildren(command);
+    }
+  });
+}
+</script>

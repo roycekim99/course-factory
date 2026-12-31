@@ -22,9 +22,9 @@ class SiteBuild(unittest.TestCase):
         site.build(self.out)
         self.assertEqual(site.broken_links(self.out), [])
         self.assertLess(time.perf_counter() - start, 2.0)
-        pages = list(self.out.iterdir())
+        pages = list(self.out.glob("*.html"))
         self.assertEqual(len(pages), 1 + len(list((ROOT / "styles" / "presets").glob("*.yaml"))))
-        self.assertLess(sum(p.stat().st_size for p in pages), 40_000)
+        self.assertLess(sum(p.stat().st_size for p in self.out.iterdir()), 40_000)
 
     def test_each_page_has_its_preset_colours(self):
         site.build(self.out)

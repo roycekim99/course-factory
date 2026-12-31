@@ -1,0 +1,67 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light dark;
+  --edge: color-mix(in srgb, var(--text) 16%, var(--surface));
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+}
+body {
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.6 var(--font-body), system-ui, sans-serif;
+  margin: 0;
+}
+h1, h2, h3 { line-height: 1.12; }
+h1 { font-family: var(--font-heading), system-ui, sans-serif; }
+a { color: var(--accent); text-underline-offset: .2em; }
+code, pre { font-family: var(--font-code), ui-monospace, monospace; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+main:focus { outline: none; }
+.frame { width: min(100% - 2 * var(--gutter), 68rem); margin-inline: auto; }
+.site-nav, .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+}
+.site-nav { padding-block: .75rem; }
+.site-nav a, .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.site-nav a:hover, .site-footer a:hover { text-decoration: underline; }
+.nav-links { display: flex; gap: clamp(.75rem, 3vw, 1.5rem); font-size: .875rem; }
+.brand { gap: .5rem; color: var(--text); font-weight: 750; letter-spacing: -.025em; }
+.brand-mark {
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border-radius: .45rem;
+  background: var(--accent);
+  color: var(--background);
+  display: grid;
+  place-items: center;
+}
+.brand-mark::before {
+  content: "";
+  width: .75rem;
+  height: .625rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 26%, 28% 26%, 28% 39%, 82% 39%, 82% 65%, 28% 65%, 28% 100%, 0 100%);
+}
+.site-footer { border-top: 1px solid var(--edge); padding-block: 1rem; font-size: .875rem; }
+.sr-only, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus { position: absolute; top: .5rem; left: .5rem; z-index: 2; background: var(--background); padding: .5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+}
