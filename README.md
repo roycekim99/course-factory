@@ -1,0 +1,101 @@
+# Course factory
+
+Five skills for an AI coding agent that build a course on whatever you want to learn, top down.
+
+I built this to learn new material fast. When I learn top down I see the whole system first, then I open one
+part at a time, and each part comes with a small project and a question I have to answer before I see the
+answer. I got tired of asking for that shape again every time, so I wrote it down as skills an agent can follow.
+
+![The course factory pipeline: a learner brief, source research, a course map, a pilot chapter, then chapters, diagrams, quizzes, an editing pass and release](docs/course-factory-diagram.png)
+
+<sub><i>How a course gets built. The course-builder skill runs the steps and calls the other four.</i></sub>
+
+## The five skills
+
+| Skill | What it does |
+|---|---|
+| `course-builder` | The entry point. Asks about the learner, researches, runs the other four in order |
+| `course-toc-design` | Splits the topic into chapters and puts them in order |
+| `course-chapter-writing` | Writes a chapter: big picture, project, parts, the picture again, quiz |
+| `course-visuals` | Decides when a diagram helps and which kind |
+| `course-quizzes` | Writes questions with hidden answers |
+
+The part I would not skip is the pilot chapter. The agent writes one chapter and shows it to you, you say what
+does not work for you, and only then does it write the rest.
+
+## Courses I built with it
+
+- [Product management course](https://artifacts.roycekim.com/PM-Course-20261223)
+- [FDE (forward deployed engineer) course](https://artifacts.roycekim.com/FDE-Course-v2-20261230)
+
+Both sit behind my own sign-in, so the links will ask you for a password. To see what the skills produce, read
+the [Git basics example](examples/git-basics/README.md) in this repo.
+
+## Install
+
+You need an agent that reads skills folders, such as Claude Code.
+
+```bash
+git clone https://github.com/roycekim99/course-factory.git
+cd course-factory
+./install.sh --dry-run     # see what it will do
+./install.sh               # installs into ~/.claude/skills
+```
+
+Other options:
+
+```bash
+./install.sh --target ~/.agents/skills   # another skills folder
+./install.sh --link                      # symlink, so git pull updates the skills
+./install.sh --force                     # replace skills with the same names
+```
+
+To do it by hand, copy the five folders:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R skills/* ~/.claude/skills/
+```
+
+The script needs bash. On Windows, run it in WSL or Git Bash, or copy the folders in your file manager.
+
+## Your first run
+
+Start a new session in an empty folder and say what you want to learn:
+
+> Use the course-builder skill. I want to learn how DNS works. I know basic networking, and by the end I want
+> to be able to debug a domain that does not resolve.
+
+The agent asks what it still needs to know, then gives you a table of contents and the first chapter. Read the
+chapter, say what to change, and ask for the next one.
+
+## Using Duet as your instructor
+
+Once you have a chapter page, you can have [Claude Duet](https://claude.ai/duet) talk you through it. Duet is
+Anthropic's agent app, and it needs a paid Claude plan
+([getting started](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)).
+
+1. Open Duet and sign in.
+2. Give it the page: attach the chapter file or paste its text.
+3. Ask it to teach, by typing or with a voice message: "Teach me this page like an instructor. Go one part at a
+   time, ask me the check before you move on, and do not show the answer until I try."
+4. When an idea catches you, go deeper on it: "Why does that work?", "Give me an example from my job",
+   "What breaks if I skip it?"
+5. Say "back to the page" when you are done with the side question.
+
+## Folder layout
+
+```text
+skills/                 the five skills, one folder each
+examples/git-basics/    a small course made with them
+docs/                   the pipeline picture
+scripts/check.sh        privacy scan and test install
+install.sh              installer
+CONTEXT.md              the words the skills use
+```
+
+Run `scripts/check.sh` before you send a change.
+
+## License
+
+[MIT](LICENSE), copyright 2026 Royce Kim.

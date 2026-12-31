@@ -1,0 +1,26 @@
+# Course factory: the words
+
+A learner says what they want to be able to do. The skills research the topic, lay out the course, write one
+pilot chapter, take the learner's comments, then write the rest with visuals and quizzes. The core is the
+method in `skills/`; the install script and the example support it.
+
+| Word | What it means | Do not call it |
+|---|---|---|
+| learner | The person the course is for | student, user |
+| course | Everything built for one learner goal | curriculum, program |
+| course part | A group of chapters that answers one newcomer question | module, unit |
+| chapter | The work that produces one thing the learner can show | lesson |
+| sub chapter | One sitting inside a chapter, one new idea and one check | topic |
+| part | One idea inside a chapter page; a big part is a sub chapter | block |
+| pilot chapter | The first chapter built, shown to the learner before the rest | sample, draft |
+| home chapter | The one chapter where a collected question is answered in full | owner |
+| visual | A figure, table, worked example or annotated code that teaches one idea | graphic, decoration |
+| quiz | Questions with hidden answers | test, exam |
+| check | One question or command that shows an idea landed | assessment |
+
+## Rules that always hold
+
+- The table of contents exists before any chapter.
+- A chapter uses only what earlier chapters taught.
+- Every collected question has exactly one home chapter.
+- Answers stay hidden until the reader opens them.
