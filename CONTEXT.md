@@ -3,7 +3,7 @@
 A learner says what they want to be able to do. The skills research the topic, lay out the course, write one
 pilot chapter, take the learner's comments, then write the rest with visuals and quizzes. On the first run an onboarding interview saves a learner profile, and each course gets a
 style preset. The core is the
-method in `skills/`; the install script and the example support it.
+method in `skills/`; the install script, the example and the render step support it.
 
 | Word | What it means | Do not call it |
 |---|---|---|
@@ -24,6 +24,9 @@ method in `skills/`; the install script and the example support it.
 | preset page | The site's example course page for one style preset | demo, template page |
 | staging | The copy of the site that a merge deploys first, hidden from search engines | preview, test server |
 | prod | The public copy of the site, which only takes a build that passed on staging | live |
+| render step | The plain-code step that turns a course folder into a course site (`scripts/build-site.sh`) | generator, exporter |
+| course site | The web pages of one course that the render step writes: one page per chapter and sub chapter. Not the same as the site | website, app |
+| course source | The folder the render step reads when a course has its own HTML pages: `data/` and `content/`. A Markdown course is turned into one first | project |
 | quiz | Questions with hidden answers | test, exam |
 | check | One question or command that shows an idea landed | assessment |
 
@@ -33,6 +36,7 @@ method in `skills/`; the install script and the example support it.
 - A chapter uses only what earlier chapters taught.
 - Every collected question has exactly one home chapter.
 - Answers stay hidden until the reader opens them.
+- The render step is plain code. It makes no AI calls, and it replaces only a folder it built itself.
 - A Markdown course has the headings in `templates/`, whatever the learner profile says.
 - The learner is never labelled with a learning style.
 - Every style preset has exactly one preset page.

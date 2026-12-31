@@ -29,6 +29,24 @@ does not work for you, and only then does it write the rest.
 
 To see the Markdown the skills produce, read the [Git basics example](examples/git-basics/README.md) in this repo.
 
+## Turn a course into a website
+
+The skills write your course as Markdown, and one command turns that folder into a website:
+
+```bash
+scripts/build-site.sh examples/git-basics /tmp/git-site
+# then open /tmp/git-site/index.html
+```
+
+You get one page per chapter and one per part. Each page has the table of contents on the left with a small
+graph of the pages around it, a list of the page's sections on the right, what you can do after at the top,
+and the sources. Quiz answers stay closed until you open them, and there is a light and a dark mode. The
+links are relative, so you can open the pages from any folder or put them on any web server.
+
+The colours and fonts follow the `Style preset:` line in the course's learner brief, or `--style finance` on
+the command. It needs Python 3.10 or newer. Diagrams written in Mermaid are drawn in the browser by a script
+from a public CDN, so offline you see their text instead.
+
 ## Install
 
 You need an agent that reads skills folders, such as Claude Code.
@@ -56,7 +74,7 @@ cp -RL skills/* ~/.claude/skills/
 ```
 
 The script needs bash. On Windows, use WSL. `skills/course-builder` holds symlinks, so a copy made in a file
-manager can lose the interview, styles and templates.
+manager can lose the interview, styles, templates and site builder.
 
 ## Your first run
 
@@ -77,8 +95,8 @@ ask about the goal and your starting point. The questions are in [onboarding/que
 and the reasons for them in [docs/research.md](docs/research.md).
 
 Each field has a style preset in [styles/](styles/) with light and dark colours, fonts and spacing. To make your
-own, copy one, change it and put its path in the `style` line of your profile. The presets are settings for a
-page renderer; the Markdown output looks however your viewer shows it.
+own, copy one, change it and put its path in the `style` line of your profile. The course website uses
+them; the Markdown itself looks however your viewer shows it.
 
 A Markdown course always has the same files and headings, checked by `scripts/check-output.sh <folder>`. The
 words inside will differ from one person and one run to the next.
@@ -109,9 +127,11 @@ examples/git-basics/    a small course made with them
 docs/                   the pipeline picture and the research
 scripts/check.sh        privacy scan and test install
 scripts/check-output.sh checks a generated course
+scripts/build-site.sh   turns a course into a website
+render/                 the code and stylesheet behind it
 site/                   the website's pages and its build script
 deploy/                 how the website is put on a server
-tests/                  tests for the site build
+tests/                  tests for the two builds
 install.sh              installer
 CONTEXT.md              the words the skills use
 ```

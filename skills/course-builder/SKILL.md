@@ -39,8 +39,12 @@ Also find out where the course lives, if the request does not say.
    Read one section aloud; if a coworker would not say it that way, rewrite it.
 8. **Check the shape.** For a Markdown course, run this skill's `check-output.sh` on the course folder (`bash <skill folder>/check-output.sh <course folder>`) and fix every line it
    prints.
-9. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then
-   publish the way the learner's project normally does.
+9. **Build the website.** For a Markdown course, run this skill's `build-site.sh`
+   (`sh <skill folder>/build-site.sh <course folder> <course folder>/site`). It writes one page per chapter and
+   part, and takes the colours from the `Style preset:` line in the learner brief. It is plain code, so do not
+   write or edit the HTML yourself: change the Markdown and run it again.
+10. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then
+    publish the way the learner's project normally does.
 
 ## Done means
 
@@ -53,5 +57,5 @@ Also find out where the course lives, if the request does not say.
 
 If the project already has a page generator, style and tests, use them and do not start another. If it has
 none, write Markdown files in the fixed shape in `templates/`: one file per chapter plus a `README.md`, with
-those headings. Everyone who uses these skills gets the same shape, and it is enough to read, share and turn
-into a site later.
+those headings. Everyone who uses these skills gets the same shape, and step 9 turns it into the website. The
+course is not finished until the site is built.

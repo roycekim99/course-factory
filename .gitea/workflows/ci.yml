@@ -30,7 +30,11 @@ jobs:
         run: scripts/check.sh
       - name: The example course matches the template
         run: scripts/check-output.sh examples/git-basics
-      - name: Site tests
+      - name: Build the example course as a site
+        run: |
+          d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+          scripts/build-site.sh examples/git-basics "$d/site"
+      - name: Tests
         run: python3 -m unittest discover -s tests -v
       - name: Build the site and check links
         run: python3 site/build.py
