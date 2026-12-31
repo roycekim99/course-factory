@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: cooking-hobby
+for: "cooking, crafts, gardening, music and other hobbies"
+light:
+  background: "#fffdf9"
+  surface: "#f8f1e7"
+  text: "#241c17"
+  muted: "#5e5248"
+  accent: "#a6192e"
+dark:
+  background: "#171210"
+  surface: "#231c18"
+  text: "#f2ebe3"
+  muted: "#b7aa9e"
+  accent: "#ff8a75"
+type:
+  heading: "Lora"
+  body: "Source Sans 3"
+  code: "Source Code Pro"
+density: roomy   # compact | regular | roomy

@@ -10,6 +10,9 @@ description: Decide when a lesson needs a visual, pick the right kind and build 
 The idea has parts that relate in space, order, direction or size, and the reader is new to it. A definition,
 a single fact, an opinion or something the reader already knows gets no figure. No decoration.
 
+A learner whose profile says `first_help: diagram` gets the drawing before the text. The rule above for when to
+add one stays the same for everyone.
+
 ## Pick by what the idea is about
 
 | Idea | Visual |

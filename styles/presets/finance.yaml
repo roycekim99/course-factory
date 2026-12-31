@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: finance
+for: "finance, accounting, investing"
+light:
+  background: "#ffffff"
+  surface: "#f3f6fa"
+  text: "#10192b"
+  muted: "#4a5568"
+  accent: "#004993"
+dark:
+  background: "#0b1020"
+  surface: "#141b2e"
+  text: "#e6eaf2"
+  muted: "#9fa9bd"
+  accent: "#8fb4ff"
+type:
+  heading: "Source Serif 4"
+  body: "Inter"
+  code: "IBM Plex Mono"
+density: compact   # compact | regular | roomy

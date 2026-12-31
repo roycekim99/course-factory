@@ -50,14 +50,15 @@ Other options:
 ./install.sh --force                     # replace skills with the same names
 ```
 
-To do it by hand, copy the five folders:
+To do it by hand, copy the five folders (`-L` brings the interview, styles and templates with course-builder):
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -R skills/* ~/.claude/skills/
+cp -RL skills/* ~/.claude/skills/
 ```
 
-The script needs bash. On Windows, run it in WSL or Git Bash, or copy the folders in your file manager.
+The script needs bash. On Windows, use WSL. `skills/course-builder` holds symlinks, so a copy made in a file
+manager can lose the interview, styles and templates.
 
 ## Your first run
 
@@ -68,6 +69,21 @@ Start a new session in an empty folder and say what you want to learn:
 
 The agent asks what it still needs to know, then gives you a table of contents and the first chapter. Read the
 chapter, say what to change, and ask for the next one.
+
+## How it fits you
+
+The first time, the agent asks seven short questions about your goal, what you already know, how you like to
+start, your time and anything that makes reading harder. You can skip any of them. It saves the answers that
+are about you to `~/.config/course-factory/learner.yaml`, which you can edit or delete, and later courses only
+ask about the goal and your starting point. The questions are in [onboarding/questions.md](onboarding/questions.md)
+and the reasons for them in [docs/research.md](docs/research.md).
+
+Each field has a style preset in [styles/](styles/) with light and dark colours, fonts and spacing. To make your
+own, copy one, change it and put its path in the `style` line of your profile. The presets are settings for a
+page renderer; the Markdown output looks however your viewer shows it.
+
+A Markdown course always has the same files and headings, checked by `scripts/check-output.sh <folder>`. The
+words inside will differ from one person and one run to the next.
 
 ## Using Duet as your instructor
 
@@ -87,9 +103,14 @@ Anthropic's agent app, and it needs a paid Claude plan
 
 ```text
 skills/                 the five skills, one folder each
+manifest.json           the list of skills in this package
+onboarding/             the first-run interview and an example profile
+styles/                 default and per-field style presets
+templates/              the fixed course shape
 examples/git-basics/    a small course made with them
-docs/                   the pipeline picture
+docs/                   the pipeline picture and the research
 scripts/check.sh        privacy scan and test install
+scripts/check-output.sh checks a generated course
 install.sh              installer
 CONTEXT.md              the words the skills use
 ```

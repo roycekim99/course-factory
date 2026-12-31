@@ -17,6 +17,10 @@ Read the neighbouring pages and the table of contents first. Use only what earli
 6. **The whole again**: the same picture, traced once from start to end with the detail filled in.
 7. **Quiz** and, in later chapters, a few questions from earlier ones.
 
+In Markdown, use the headings in the course-builder skill's `templates/chapter.md` exactly. The learner profile
+(`~/.config/course-factory/learner.yaml`) changes what goes inside: `order` and `first_help` set what leads,
+`session_minutes` sets the size of a part, and `needs` and `language` apply to every page.
+
 ## Inside each part
 
 1. The point, in the first sentence.

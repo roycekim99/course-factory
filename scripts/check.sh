@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 mapfile -t files < <(if git rev-parse --git-dir >/dev/null 2>&1; then
-  git ls-files -co --exclude-standard; else find . -type f | sed 's|^\./||'; fi)
+  git ls-files -co --exclude-standard; else find . -type f | sed 's|^\./||'; fi | while IFS= read -r f; do [ -L "$f" ] || printf '%s\n' "$f"; done)
 
 fail=0
 scan() { # label, regex, lines that are allowed
@@ -34,6 +34,31 @@ for dir in skills/*/; do
   name=$(basename "$dir")
   diff -r "$dir" "$tmp/skills/$name" >/dev/null || { echo "install differs: $name"; fail=1; }
   grep -qx "name: $name" "$dir/SKILL.md" || { echo "bad frontmatter: $name"; fail=1; }
+done
+
+listed=$(grep -oE '"path": "skills/[a-z-]+"' manifest.json | cut -d/ -f2 | tr -d '"' | sort)
+[ "$listed" = "$(ls skills | sort)" ] || { echo "manifest.json does not list exactly the folders in skills/"; fail=1; }
+for f in onboarding/questions.md styles/default.yaml templates/chapter.md check-output.sh; do
+  [ -f "$tmp/skills/course-builder/$f" ] || { echo "not installed: course-builder/$f"; fail=1; }
+done
+./scripts/check-output.sh examples/git-basics >/dev/null || { echo "the example does not match the template"; fail=1; }
+
+# Text, muted and accent colours must reach 4.5:1 on both backgrounds in every preset.
+for f in styles/default.yaml styles/presets/*.yaml; do
+  awk -v f="$f" '
+    function lin(h,  v) { v = (index("0123456789abcdef", substr(h,1,1))*16 + index("0123456789abcdef", substr(h,2,1)) - 17) / 255
+      return v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)^2.4 }
+    function lum(h) { return 0.2126*lin(substr(h,2,2)) + 0.7152*lin(substr(h,4,2)) + 0.0722*lin(substr(h,6,2)) }
+    function ratio(a, b,  x, y, t) { x = lum(a); y = lum(b); if (x < y) { t = x; x = y; y = t } return (x+0.05)/(y+0.05) }
+    /^(light|dark):/ { mode = $1 }
+    /^  (background|surface|text|muted|accent):/ { k = $1; v = $2; gsub(/"/, "", v); c[mode k] = tolower(v) }
+    END {
+      split("light: dark:", m, " "); split("text: muted: accent:", fg, " "); split("background: surface:", bg, " ")
+      for (i in m) for (j in fg) for (k in bg)
+        if (!c[m[i] fg[j]] || !c[m[i] bg[k]] || ratio(c[m[i] fg[j]], c[m[i] bg[k]]) < 4.5) {
+          print f ": low contrast or missing: " m[i] " " fg[j] " on " bg[k]; e = 1 }
+      exit e
+    }' "$f" || fail=1
 done
 
 [ "$fail" = 0 ] && echo "ok: ${#files[@]} files scanned, $(ls "$tmp/skills" | wc -l) skills installed"

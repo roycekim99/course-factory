@@ -1,0 +1,13 @@
+# Fixed course output
+
+Every course written as Markdown has this shape, whoever builds it. The learner profile changes what goes
+inside the sections. The headings stay as they are, in English, so the check can find them.
+
+```text
+<course folder>/
+  README.md            from course-README.md
+  01-<short-name>.md   from chapter.md, one file per chapter
+  02-<short-name>.md
+```
+
+Run `check-output.sh <course folder>` when the files are written. It lists what is missing and exits 1.

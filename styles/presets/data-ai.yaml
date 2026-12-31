@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: data-ai
+for: "data, statistics, machine learning, AI"
+light:
+  background: "#ffffff"
+  surface: "#f5f3fb"
+  text: "#1c1a26"
+  muted: "#554f66"
+  accent: "#6425d0"
+dark:
+  background: "#0f1020"
+  surface: "#1a1b2e"
+  text: "#e9e8f2"
+  muted: "#a8a6bd"
+  accent: "#b79bff"
+type:
+  heading: "Source Sans 3"
+  body: "Source Sans 3"
+  code: "IBM Plex Mono"
+density: regular   # compact | regular | roomy

@@ -1,0 +1,10 @@
+# Saved to ~/.config/course-factory/learner.yaml after the first interview. Edit it any time.
+version: 1
+order: whole-first        # whole-first | project-first | basics-first
+first_help: example       # diagram | example | explanation | experiment
+session_minutes: 45
+checks: questions         # questions | build | explain
+needs: ""                 # in the learner's own words, or empty
+language: en
+theme: device             # device | light | dark
+style: auto               # auto picks a preset from the topic; or a name in styles/presets, or default

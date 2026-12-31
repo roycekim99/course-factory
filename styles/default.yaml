@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: default
+for: "any topic that fits no other preset"
+light:
+  background: "#ffffff"
+  surface: "#f4f6f8"
+  text: "#1a1d21"
+  muted: "#545b66"
+  accent: "#1d4ed8"
+dark:
+  background: "#0f1115"
+  surface: "#181b21"
+  text: "#e8eaed"
+  muted: "#a3abb8"
+  accent: "#7ea6ff"
+type:
+  heading: "Inter"
+  body: "Inter"
+  code: "JetBrains Mono"
+density: regular   # compact | regular | roomy

@@ -49,7 +49,7 @@ for dir in "$src"/*/; do
     fi
     run rm -rf "$dest"
   fi
-  if [ "$link" = 1 ]; then run ln -s "${dir%/}" "$dest"; else run cp -R "${dir%/}" "$dest"; fi
+  if [ "$link" = 1 ]; then run ln -s "${dir%/}" "$dest"; else run cp -RL "${dir%/}" "$dest"; fi
   [ "$dry" = 1 ] || echo "installed $name -> $dest"
 done
 exit "$skipped"

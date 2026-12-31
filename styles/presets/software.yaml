@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: software
+for: "programming, developer tools, cloud"
+light:
+  background: "#ffffff"
+  surface: "#f3f5f4"
+  text: "#17211c"
+  muted: "#4d5a53"
+  accent: "#0f6b46"
+dark:
+  background: "#121212"
+  surface: "#1c1c1c"
+  text: "#ededed"
+  muted: "#a0a8a3"
+  accent: "#3ecf8e"
+type:
+  heading: "Inter"
+  body: "Inter"
+  code: "JetBrains Mono"
+density: compact   # compact | regular | roomy

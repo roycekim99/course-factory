@@ -1,0 +1,29 @@
+{
+  "name": "course-factory",
+  "version": "0.2.0",
+  "description": "Skills that build a course top down, shaped by a short first-run interview.",
+  "license": "MIT",
+  "install": "./install.sh",
+  "skills": [
+    {
+      "name": "course-builder",
+      "path": "skills/course-builder"
+    },
+    {
+      "name": "course-chapter-writing",
+      "path": "skills/course-chapter-writing"
+    },
+    {
+      "name": "course-quizzes",
+      "path": "skills/course-quizzes"
+    },
+    {
+      "name": "course-toc-design",
+      "path": "skills/course-toc-design"
+    },
+    {
+      "name": "course-visuals",
+      "path": "skills/course-visuals"
+    }
+  ]
+}

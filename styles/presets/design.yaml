@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: design
+for: "UI, UX, graphic and product design"
+light:
+  background: "#ffffff"
+  surface: "#f6f5f8"
+  text: "#18171c"
+  muted: "#55525e"
+  accent: "#5b3fd6"
+dark:
+  background: "#0b0b0d"
+  surface: "#17171b"
+  text: "#eeedf2"
+  muted: "#a5a3ae"
+  accent: "#a78bfa"
+type:
+  heading: "Inter"
+  body: "Inter"
+  code: "JetBrains Mono"
+density: roomy   # compact | regular | roomy

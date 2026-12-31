@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: product
+for: "product management, strategy, business"
+light:
+  background: "#fdfcfa"
+  surface: "#f4f1ea"
+  text: "#1f1d1a"
+  muted: "#59544c"
+  accent: "#2450c8"
+dark:
+  background: "#141312"
+  surface: "#1f1d1b"
+  text: "#ece9e3"
+  muted: "#aba59a"
+  accent: "#8ea6f5"
+type:
+  heading: "Source Serif 4"
+  body: "Inter"
+  code: "JetBrains Mono"
+density: regular   # compact | regular | roomy

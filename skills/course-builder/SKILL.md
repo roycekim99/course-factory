@@ -8,10 +8,22 @@ description: Build or rebuild a course on any topic, top down, with projects, vi
 This is the entry point. It runs the other course skills in order. Do not write a chapter before the table of
 contents exists.
 
-## Ask first (once, in one message)
+## First, the learner
 
-Who is learning, what they already know, what they must be able to do at the end, any deadline, which topics
-are optional, and where the course lives. Skip what the request or the learner's notes already answer.
+The paths below are inside this skill's folder.
+
+1. Read `~/.config/course-factory/learner.yaml`.
+2. If it is not there, this is the first run: follow `onboarding/questions.md`, ask all seven in one message,
+   show the answers back, then save the file in the shape of `onboarding/learner-profile.example.yaml`.
+3. If it is there, ask only questions 1 and 2, skipping what the request already answers.
+4. Pick the style: `style` in the profile, or with `auto` the file in `styles/presets/` whose `for` line fits
+   the topic, or `styles/default.yaml`. Read it and write its name in the learner brief. A learner who wants
+   their own look copies a preset, edits it and puts its path in `style`.
+
+Read the profile and the style file on every run, including when you resume a course. What the learner says now
+wins over the file; update the file when it changes.
+
+Also find out where the course lives, if the request does not say.
 
 ## Steps
 
@@ -19,13 +31,15 @@ are optional, and where the course lives. Skip what the request or the learner's
    Collect the questions the learner must be able to answer (interview list, exam, job postings).
 2. **Table of contents.** Read `course-toc-design`. Every collected question gets exactly one home chapter.
 3. **Pilot.** Build the first chapter of the new order only, with steps 4 to 7, and show it to the learner.
-   Change the skills or the order from their answer before writing the rest.
+   Ask what was hard to follow, then change the profile, the skills or the order before writing the rest.
 4. **Write the chapter.** Read `course-chapter-writing`.
 5. **Visuals.** Read `course-visuals`.
 6. **Quizzes.** Read `course-quizzes`.
 7. **Wording pass.** Check every page against the wording rules in `course-chapter-writing` and fix each hit.
    Read one section aloud; if a coworker would not say it that way, rewrite it.
-8. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then
+8. **Check the shape.** For a Markdown course, run this skill's `check-output.sh` on the course folder (`bash <skill folder>/check-output.sh <course folder>`) and fix every line it
+   prints.
+9. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then
    publish the way the learner's project normally does.
 
 ## Done means
@@ -38,5 +52,6 @@ are optional, and where the course lives. Skip what the request or the learner's
 ## Where the course lives
 
 If the project already has a page generator, style and tests, use them and do not start another. If it has
-none, write one Markdown file per chapter plus a `README.md` with the table of contents. That is enough to
-read, share and turn into a site later.
+none, write Markdown files in the fixed shape in `templates/`: one file per chapter plus a `README.md`, with
+those headings. Everyone who uses these skills gets the same shape, and it is enough to read, share and turn
+into a site later.

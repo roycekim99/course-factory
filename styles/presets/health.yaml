@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: health
+for: "health, medicine, fitness, wellbeing"
+light:
+  background: "#ffffff"
+  surface: "#f0f6f7"
+  text: "#14242a"
+  muted: "#47595f"
+  accent: "#015e6b"
+dark:
+  background: "#0e171a"
+  surface: "#172327"
+  text: "#e4eef0"
+  muted: "#9db0b5"
+  accent: "#5ccbd6"
+type:
+  heading: "Source Sans 3"
+  body: "Source Sans 3"
+  code: "Source Code Pro"
+density: roomy   # compact | regular | roomy

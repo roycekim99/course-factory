@@ -16,6 +16,8 @@ description: Write practice questions and quizzes that test understanding, with 
 
 ## What to ask
 
+The learner profile's `checks` picks the main kind: `questions`, `build` or `explain`. Keep some of the others.
+
 Mix these: predict what happens, choose between two designs and say why, find the bug, order the steps, explain
 it to a client in three sentences, calculate and decide, open interview question. Put look-alike ideas next to
 each other (cache vs queue, retry vs fallback). If the answer is a phrase copied from the page, rewrite the

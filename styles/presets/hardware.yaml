@@ -1,0 +1,20 @@
+# Style tokens only. A renderer turns these into a page.
+name: hardware
+for: "electronics, hardware, audio and video systems"
+light:
+  background: "#ffffff"
+  surface: "#f1f6f6"
+  text: "#142022"
+  muted: "#465658"
+  accent: "#00696c"
+dark:
+  background: "#101516"
+  surface: "#1a2224"
+  text: "#e5eded"
+  muted: "#9db0b1"
+  accent: "#4fd0d3"
+type:
+  heading: "Open Sans"
+  body: "Open Sans"
+  code: "Roboto Mono"
+density: compact   # compact | regular | roomy
