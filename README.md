@@ -38,16 +38,28 @@ scripts/build-site.sh examples/git-basics /tmp/git-site
 # then open /tmp/git-site/index.html
 ```
 
-You get one page per chapter and one per part. Each page has the table of contents on the left with a small
-graph of the pages around it, a list of the page's sections on the right, what you can do after at the top,
-and the sources. Quiz answers stay closed until you open them, and there is a light and a dark mode. The
-links are relative, so you can open the pages from any folder or put them on any web server.
+You get an overview page, a table of contents, and for each chapter an opening page, one page per part and
+a finish page with the quiz. A chapter or part page has the table of contents on the left with a small graph
+of the pages around it, a list of the page's sections on the right, what you can do after at the top, and the
+sources at the bottom. Quiz answers stay closed until you open them. The pages follow your device's light or
+dark setting, and a button switches between them. The links are relative, so you can open the pages from any
+folder or put them on any web server.
+
+The command builds into a new or empty folder, or over a site it built before. It leaves any other folder
+alone, so change the Markdown and run it again instead of editing the HTML.
 
 The learner brief in the course's `README.md` is left off the website, so what it says about you stays in
 the Markdown. Every line under `## Sources` is shown at the bottom of the pages.
 
-The colours and fonts follow the `Style preset:` line in the course's learner brief, or `--style finance` on
-the command. It needs Python 3.10 or newer. Diagrams written in Mermaid are drawn in the browser by a script
+The colours and fonts follow the `Style preset:` line in the course's learner brief. `--style` on the command
+wins over that line and takes a preset name such as `finance` or the path of your own `.yaml` file. With no
+preset, or with `default`, the pages keep the builder's own look. Fonts are not downloaded, so a preset's fonts
+show only on a computer that has them. `--title` changes the name in the top bar.
+
+The same command also builds a course source, which is a folder of hand-written HTML pages with `data/` and
+`content/` in it. The format is described at the top of [render/build.py](render/build.py).
+
+It needs Python 3.10 or newer. Diagrams written in Mermaid are drawn in the browser by a script
 from a public CDN, so offline you see their text instead.
 
 ## Install
@@ -99,7 +111,7 @@ and the reasons for them in [docs/research.md](docs/research.md).
 
 Each field has a style preset in [styles/](styles/) with light and dark colours, fonts and spacing. To make your
 own, copy one, change it and put its path in the `style` line of your profile. The course website uses
-them; the Markdown itself looks however your viewer shows it.
+their colours and fonts; the Markdown itself looks however your viewer shows it.
 
 A Markdown course always has the same files and headings, checked by `scripts/check-output.sh <folder>`. The
 words inside will differ from one person and one run to the next.
@@ -132,8 +144,8 @@ scripts/check.sh        privacy scan and test install
 scripts/check-output.sh checks a generated course
 scripts/build-site.sh   turns a course into a website
 render/                 the code and stylesheet behind it
-site/                   the website's pages and its build script
-deploy/                 how the website is put on a server
+site/                   the project site's pages and its build script
+deploy/                 how the project site is put on a server
 tests/                  tests for the two builds
 install.sh              installer
 CONTEXT.md              the words the skills use
@@ -142,7 +154,8 @@ CONTEXT.md              the words the skills use
 ## Contributing / CI
 
 Run `scripts/check.sh` and `python3 -m unittest discover -s tests` before you send a change. CI runs both on every
-pull request and push, along with the example course check and the site build with its link check. A merge to
+pull request and push, along with the example course check, a build of the example course as a website, and the project
+site build with its link check. A merge to
 `main` deploys a staging copy of the site, and the public site only takes a build that passed there.
 
 ## License

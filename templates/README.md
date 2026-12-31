@@ -11,3 +11,6 @@ inside the sections. The headings stay as they are, in English, so the check can
 ```
 
 Run `check-output.sh <course folder>` when the files are written. It lists what is missing and exits 1.
+
+Then `build-site.sh <course folder> <out folder>` turns the course into a website. It reads these headings,
+the `**Check:**` lines and the `Style preset:` line, so keep them as they are written here.

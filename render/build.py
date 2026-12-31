@@ -6,7 +6,15 @@
 The course folder is either a Markdown course (README.md plus 01-name.md files, the
 shape in templates/) or a course source (data/course.json, data/roadmap.json,
 content/*.html, and optionally data/terms/, visuals/ and examples/). A Markdown
-course is turned into a course source first. Plain code, standard library only,
+course is turned into a course source first.
+
+In a course source, content/index.html and content/contents.html are the overview
+and the table of contents, chNN.html opens chapter NN, chNN-K-name.html is a sub
+chapter of it, and any other file is named after its step id in roadmap.json.
+Each starts with <!-- meta {json} --> (title, description, lede; chapter pages
+also need objectives, and may set short and sources) and holds
+<section id="..." data-title="..."> blocks. The markers they can use are listed
+with the patterns below. Plain code, standard library only,
 no network and no AI calls. The pages use relative paths, so they open from any
 folder.
 """

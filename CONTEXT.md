@@ -25,7 +25,7 @@ method in `skills/`; the install script, the example and the render step support
 | staging | The copy of the site that a merge deploys first, hidden from search engines | preview, test server |
 | prod | The public copy of the site, which only takes a build that passed on staging | live |
 | render step | The plain-code step that turns a course folder into a course site (`scripts/build-site.sh`) | generator, exporter |
-| course site | The web pages of one course that the render step writes: one page per chapter and sub chapter. Not the same as the site | website, app |
+| course site | The web pages of one course that the render step writes: an overview, a table of contents, and per chapter an opening page, one page per sub chapter and a finish page. Each `## Part` of a Markdown chapter becomes a sub chapter page. Not the same as the site | website, app |
 | course source | The folder the render step reads when a course has its own HTML pages: `data/` and `content/`. A Markdown course is turned into one first | project |
 | quiz | Questions with hidden answers | test, exam |
 | check | One question or command that shows an idea landed | assessment |
