@@ -145,6 +145,87 @@ class Guards(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
 
 
+class CourseText(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.course, self.out = self.tmp / "course", self.tmp / "out"
+        shutil.copytree(EXAMPLE, self.course)
+
+    def blocks(self, text):
+        return build.markdown_course.Markdown(self.course, {}).blocks(text.split("\n"))
+
+    def edit(self, name, old, new):
+        file = self.course / name
+        self.assertIn(old, file.read_text(encoding="utf-8"))
+        file.write_text(file.read_text(encoding="utf-8").replace(old, new, 1), encoding="utf-8")
+
+    def built(self, pattern="*.html"):
+        build.build(self.course, self.out)
+        return [p.read_text(encoding="utf-8") for p in self.out.glob(pattern)]
+
+    def test_list_continuation_lines_keep_their_text(self):
+        self.assertIn("first item wraps here", self.blocks("1. first item\n  wraps here"))
+        nested = self.blocks("1. first\n  - sub")
+        self.assertIn("<ul><li>sub</li></ul>", nested)
+
+    def test_quick_jump_titles_are_escaped_once(self):
+        self.edit("01-save-your-work.md", "## The project", "## What you'll save & commit")
+        text = "".join(self.built("chapter-1.html"))
+        self.assertIn(">What you&#x27;ll save &amp; commit</a>", text)
+        self.assertNotIn("&amp;#x27;", text)
+        self.assertNotIn("&amp;amp;", text)
+
+    def test_every_sources_line_is_at_the_bottom_of_the_pages(self):
+        self.edit("README.md", "## Sources\n",
+                  "## Sources\n\n- [Book](https://example.org/a_(b)) (chapter 2)\n")
+        pages = [t for t in self.built() if 'id="sources"' in t]
+        self.assertEqual(len(pages), PAGES - 1)          # all but the table of contents
+        for text in pages:
+            bottom = text[text.index('id="sources"'):]
+            for line in ("From the Pro Git book:", "You need Git 2.28 or newer", 'href="https://example.org/a_(b)"',
+                         "(chapter 2)"):
+                self.assertIn(line, bottom)
+
+    def test_learner_brief_stays_off_the_site(self):
+        self.edit("README.md", "## Learner brief\n", "## Learner brief\n\n- Secret: zebra-7\n")
+        text = "".join(self.built())
+        for private in ("zebra-7", "Learner brief", "Who is learning"):
+            self.assertNotIn(private, text)
+
+    def test_empty_style_preset_line_is_no_preset(self):
+        self.edit("README.md", "## Learner brief\n", "## Learner brief\n\n- Style preset:\n- Other: x\n")
+        self.assertNotIn("/* style preset */", "".join(self.built()) + (self.out / "assets" / "site.css").read_text())
+
+    def test_answer_after_the_summary_tag_stays_hidden(self):
+        out = self.blocks("<details>\n<summary>Answer</summary> Because X.\n</details>")
+        self.assertIn("<summary>Answer</summary><div><p>Because X.</p></div>", out)
+        closed = self.blocks("<details>\n<summary>Answer</summary> Because X.</details>\n\nAfter")
+        self.assertIn("<div><p>Because X.</p></div></details>\n<p>After</p>", closed)
+
+    def test_table_right_after_text_is_a_table(self):
+        out = self.blocks("Commands:\n| a | b |\n|---|---|\n| 1 | 2 |")
+        self.assertIn("<p>Commands:</p>\n<table>", out)
+
+    def test_only_a_paragraph_becomes_the_lede(self):
+        chapter = self.course / "01-save-your-work.md"
+        for block in ("### Head", "1. one", "* one", "> said", "~~~\ncode\n~~~", '<figure><img src="x.png"></figure>'):
+            chapter.write_text(f"# Chapter 1: T\n\n## Part 1: P\n\n{block}\n", encoding="utf-8")
+            text = "".join(build.markdown_course.chapter_pages(
+                build.markdown_course.Markdown(self.course, {}),
+                {"num": 1, "title": "T", "file": chapter.name, "build": ""}, "")[0].values())
+            self.assertIn('"lede": ""', text.split("<!-- meta ")[-1], block)
+            self.assertIn(self.blocks(block), text, block)
+
+    def test_files_in_raw_html_are_copied(self):
+        (self.course / "pic one.png").write_bytes(b"png")
+        self.edit("01-save-your-work.md", "## The whole picture\n",
+                  '## The whole picture\n\n<img src="pic one.png" alt="p">\n')
+        self.assertIn('src="files/pic one.png"', "".join(self.built("chapter-1.html")))
+        self.assertTrue((self.out / "files" / "pic one.png").is_file())
+
+
 class Metrics(unittest.TestCase):
     def test_build_stays_inside_its_budget(self):
         reads, times = {}, []

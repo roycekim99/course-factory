@@ -19,6 +19,8 @@ ITEM = re.compile(r"^( *)([-*+]|\d+[.)])\s+(.*)$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
 DETAILS = re.compile(r"^\s*<details[^>]*>\s*(?:<summary>(.*?)</summary>)?\s*(.*)$")
 ROW = re.compile(r"^\s*\|.*\|\s*$")
+RULER = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
+LINKED = re.compile(r"""(\s(?:src|href|poster)\s*=\s*)(["'])(.*?)\2""")
 
 
 def slug(s: str) -> str:
@@ -72,6 +74,15 @@ class Markdown:
             text = re.sub(r"\x00(\d+)\x00", lambda m: held[int(m.group(1))], text)
         return text
 
+    def raw(self, block: str) -> str:
+        """Raw HTML as written, with its local files and chapter links pointed into the site."""
+        def point(m: re.Match) -> str:
+            target = html.unescape(m.group(3))
+            url = self.url(target)
+            return m.group(0) if url == target else f'{m.group(1)}"{html.escape(url)}"'
+
+        return LINKED.sub(point, block)
+
     def blocks(self, lines: list[str]) -> str:
         out: list[str] = []
         i, n = 0, len(lines)
@@ -91,25 +102,27 @@ class Markdown:
                 out.append(f'<figure class="diagram"><pre class="mermaid">{code}</pre></figure>'
                            if lang == "mermaid" else f"<pre><code>{code}</code></pre>")
             elif m := DETAILS.match(line):
-                summary, rest = m.group(1) or "Answer", [m.group(2)] if m.group(2) else []
+                summary, rest = m.group(1), [m.group(2)] if m.group(2) else []
                 depth, i = 1, i + 1
                 if rest and "</details>" in rest[0]:
                     rest, depth = [rest[0].split("</details>")[0]], 0
                 while i < n and depth:
-                    s = lines[i].strip()
-                    if s.startswith("<summary>"):
-                        summary = re.sub(r"</?summary>", "", s)
-                    else:
-                        depth += s.startswith("<details") - s.endswith("</details>")
-                        rest.append(lines[i] if depth else s.removesuffix("</details>"))
+                    line, s = lines[i], lines[i].strip()
                     i += 1
-                out.append(f'<details class="solution"><summary>{self.inline(summary)}</summary>'
+                    if summary is None and depth == 1 and s.startswith("<summary>"):
+                        summary, _, s = s.removeprefix("<summary>").partition("</summary>")
+                        line = s = s.strip()
+                        if not s:
+                            continue
+                    depth += s.startswith("<details") - s.endswith("</details>")
+                    rest.append(line if depth else s.removesuffix("</details>"))
+                out.append(f'<details class="solution"><summary>{self.inline(summary or "Answer")}</summary>'
                            f"<div>{self.blocks(rest)}</div></details>")
             elif m := HEADING.match(line):
                 level = max(3, len(m.group(1)))
                 out.append(f"<h{level}>{self.inline(m.group(2))}</h{level}>")
                 i += 1
-            elif ROW.match(line) and i + 1 < n and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            elif table_starts(lines, i):
                 rows = []
                 while i < n and ROW.match(lines[i]):
                     rows.append(cells(lines[i]))
@@ -133,11 +146,12 @@ class Markdown:
                 while i < n and lines[i].strip():
                     raw.append(lines[i])
                     i += 1
-                out.append("\n".join(raw))
+                out.append(self.raw("\n".join(raw)))
             else:
                 para = []
                 while i < n and lines[i].strip() and not (para and (
                         FENCE.match(lines[i]) or HEADING.match(lines[i]) or ITEM.match(lines[i])
+                        or table_starts(lines, i)
                         or lines[i].lstrip().startswith(("<details", ">")))):
                     para.append(lines[i].strip())
                     i += 1
@@ -153,8 +167,9 @@ class Markdown:
             m = ITEM.match(lines[i])
             if m and len(m.group(1)) == indent and m.group(2)[0].isdigit() == ordered:
                 items.append([m.group(3)])
+                width = m.start(3)
             elif lines[i].startswith(" " * (indent + 2)):       # belongs to the item above
-                items[-1].append(lines[i][indent + (3 if ordered else 2):])
+                items[-1].append(lines[i][min(width, len(lines[i]) - len(lines[i].lstrip(" "))):])
             elif not lines[i].strip() and i + 1 < n and (lines[i + 1].startswith(" " * (indent + 2)) or (
                     (nxt := ITEM.match(lines[i + 1])) and len(nxt.group(1)) == indent
                     and nxt.group(2)[0].isdigit() == ordered)):
@@ -172,6 +187,16 @@ class Markdown:
         start = int(first.group(2)[:-1]) if ordered else 1
         out.append(f'<{tag}{f" start={chr(34)}{start}{chr(34)}" if start != 1 else ""}>{"".join(lis)}</{tag}>')
         return i
+
+
+def table_starts(lines: list[str], i: int) -> bool:
+    return bool(ROW.match(lines[i]) and i + 1 < len(lines) and RULER.match(lines[i + 1]))
+
+
+def lead(body: str) -> tuple[str, str]:
+    """(the opening paragraph's text, the rest) of rendered blocks."""
+    m = re.match(r"<p>(.*?)</p>\n?", body, re.S)
+    return (m.group(1), body[m.end():]) if m else ("", body)
 
 
 def cells(row: str) -> list[str]:
@@ -236,7 +261,7 @@ def safe(body: str) -> str:
     return body.replace("{{", "&#123;&#123;").replace("<!-- viz:", "<!-- viz ")
 
 
-def chapter_pages(md: Markdown, ch: dict, sources: list[dict]) -> tuple[dict[str, str], list[dict]]:
+def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str], list[dict]]:
     """The pages of one chapter and the roadmap nodes of its sub chapters: the
     opening page, one page per part, then the finish page with the quiz."""
     num = ch["num"]
@@ -272,11 +297,8 @@ def chapter_pages(md: Markdown, ch: dict, sources: list[dict]) -> tuple[dict[str
     for title, lines in parts:
         cut = next((i for i, x in enumerate(lines) if x.startswith("**Check:**")), len(lines))
         idea, check = lines[:cut], lines[cut:]
-        while idea and not idea[0].strip():
-            idea = idea[1:]
-        end = next((i for i, x in enumerate(idea) if not x.strip() or x.lstrip().startswith(("```", "<details", "|", "- "))), len(idea))
-        lede = md.inline(" ".join(x.strip() for x in idea[:end]))
-        body = [("idea", "How it works", md.blocks(idea[end:]))] if any(x.strip() for x in idea[end:]) else []
+        lede, how = lead(md.blocks(idea))
+        body = [("idea", "How it works", how)] if how else []
         question = ""
         if check:
             stop = next((i for i, x in enumerate(check) if x.lstrip().startswith("<details") or not x.strip()), len(check))
@@ -309,8 +331,7 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
         if len(row) >= 3 and home and 1 <= int(home) <= len(chapters):
             questions[row[0]] = plain(row[1])
             chapters[int(home) - 1]["questions"].append(int(row[0]))
-    sources = [{"label": plain(m.group(1)), "url": m.group(2)} for x in named.get("Sources", [])
-               if (m := re.match(r"\s*[-*]\s+\[(.*?)\]\((https?://.*)\)\s*(.*)$", x))]
+    sources = md.blocks(named.get("Sources", []))
 
     (out / "content").mkdir(parents=True)
     (out / "data").mkdir()
@@ -325,17 +346,13 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
             (out / "content" / f"{pid}.html").write_text(body, encoding="utf-8")
 
     title = plain(title) or folder.name
-    paragraphs = md.blocks(intro)
-    first = re.match(r"<p>(.*?)</p>", paragraphs, re.S)
-    lede = first.group(1) if first else ""
-    rest = paragraphs[first.end():] if first else paragraphs
-    brief = [(slug(h), plain(h), md.blocks(l)) for h, l in sections
-             if h not in ("Table of contents", "Questions and their home chapter", "Sources")]
+    lede, rest = lead(md.blocks(intro))
+    others = [(slug(h), plain(h), md.blocks(l)) for h, l in sections
+              if h not in ("Learner brief", "Table of contents", "Questions and their home chapter", "Sources")]
     about = {"title": title, "description": title, "lede": lede}
-    index = page(about, brief) + safe(rest) + "\n<!-- start -->\n<!-- parts -->\n"
+    index = page(about, others) + safe(rest) + "\n<!-- start -->\n<!-- parts -->\n"
     if sources:
-        items = "".join(f'<li><a href="{html.escape(s["url"])}">{html.escape(s["label"])}</a></li>' for s in sources)
-        index += f'<section id="sources" data-title="Sources" class="sources"><h2>Sources</h2><ol>{items}</ol></section>'
+        index += f'<section id="sources" data-title="Sources" class="sources"><h2>Sources</h2>{safe(sources)}</section>'
     (out / "content" / "index.html").write_text(index, encoding="utf-8")
     contents = page({"title": "Table of contents", "description": f"{title}: table of contents",
                      "lede": "Every chapter, what you build in it and what it needs first."}, []) + "<!-- chapters -->\n"
@@ -347,6 +364,6 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
         "sources_note": "The sources for this course. Go to them when you want more than this page gives you."}),
         encoding="utf-8")
     (out / "data" / "roadmap.json").write_text(json.dumps({"nodes": nodes}), encoding="utf-8")
-    style = re.search(r"(?m)^\s*[-*]\s*Style preset:\s*(\S+)", "\n".join(named.get("Learner brief", [])))
+    style = re.search(r"(?m)^\s*[-*]\s*Style preset:[ \t]*(\S+)", "\n".join(named.get("Learner brief", [])))
     name = style.group(1).strip("`.") if style else None
     return {"style": name if name and name != "auto" else None, "files": md.files}

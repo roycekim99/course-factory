@@ -398,17 +398,24 @@ def shell(site: str, title: str, desc: str, sidebar: str, main: str, aside: str)
 """
 
 
-def sources_block(sources: list[dict], note: str) -> str:
-    items = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["label"])}</a>'
-                    f'{" " + esc(s["note"]) if s.get("note") else ""}</li>' for s in sources)
+def sources_block(sources: list[dict] | str, note: str) -> str:
+    """A list of sources, or the ready HTML of a Markdown course's Sources section."""
+    if not isinstance(sources, str):
+        sources = "<ol>" + "".join(
+            f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["label"])}</a>'
+            f'{" " + esc(s["note"]) if s.get("note") else ""}</li>' for s in sources) + "</ol>"
     return ('<section id="sources" data-fixed="sources" class="sources"><h2>Sources</h2>'
-            f'<p>{esc(note)}</p><ol>{items}</ol></section>')
+            f'<p>{esc(note)}</p>{sources}</section>')
+
+
+def section_titles(body: str) -> list[tuple[str, str]]:
+    return [(sid, html.unescape(title)) for sid, title in SECTION_RE.findall(body)]
 
 
 def lesson_page(course: Course, pid: str) -> str:
     meta, num = course.meta[pid], course.chapter_of[pid]
     body = course.render(pid, course.body[pid], num)
-    sections = SECTION_RE.findall(body)
+    sections = section_titles(body)
     ch = course.chapters[num - 1]
     objectives = "".join(f"<li>{o}</li>" for o in meta["objectives"])
     cut = body.find('<section id="exercises"')          # exercises go last, after sources
@@ -491,7 +498,7 @@ def front_page(course: Course, name: str, root: pathlib.Path) -> str:
     """The overview (index) and the table of contents (contents)."""
     meta, body = load_content(root / "content" / f"{name}.html")
     body = course.render(name, body, 0)
-    sections = SECTION_RE.findall(body)
+    sections = section_titles(body)
     first = start_page(course)
     body = body.replace("<!-- parts -->", overview_parts(course))
     body = body.replace("<!-- start -->", f'<p><a class="start-btn" href="{course.slug(first)}">'

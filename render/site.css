@@ -202,7 +202,7 @@ figure.diagram pre{margin:0}
 blockquote{margin:0 0 16px;padding:2px 0 2px 14px;border-left:3px solid var(--line-2);color:var(--ink-2)}
 
 /* sources, exercises, pager, overview */
-.sources ol{font-size:15px} .sources li{margin:6px 0}
+.sources ol,.sources ul{font-size:15px} .sources li{margin:6px 0}
 .exercises>h2{border-top:1px solid var(--line);padding-top:36px}
 .exercise{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px;margin:0 0 14px}
 .exercise h3{margin:0 0 8px;font-size:16.5px}

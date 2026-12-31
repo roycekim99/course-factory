@@ -36,6 +36,7 @@ method in `skills/`; the install script, the example and the render step support
 - A chapter uses only what earlier chapters taught.
 - Every collected question has exactly one home chapter.
 - Answers stay hidden until the reader opens them.
+- The course site never shows the learner brief.
 - The render step is plain code. It makes no AI calls, and it replaces only a folder it built itself.
 - A Markdown course has the headings in `templates/`, whatever the learner profile says.
 - The learner is never labelled with a learning style.

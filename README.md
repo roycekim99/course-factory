@@ -43,6 +43,9 @@ graph of the pages around it, a list of the page's sections on the right, what y
 and the sources. Quiz answers stay closed until you open them, and there is a light and a dark mode. The
 links are relative, so you can open the pages from any folder or put them on any web server.
 
+The learner brief in the course's `README.md` is left off the website, so what it says about you stays in
+the Markdown. Every line under `## Sources` is shown at the bottom of the pages.
+
 The colours and fonts follow the `Style preset:` line in the course's learner brief, or `--style finance` on
 the command. It needs Python 3.10 or newer. Diagrams written in Mermaid are drawn in the browser by a script
 from a public CDN, so offline you see their text instead.
