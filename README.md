@@ -23,13 +23,11 @@ answer. I got tired of asking for that shape again every time, so I wrote it dow
 The part I would not skip is the pilot chapter. The agent writes one chapter and shows it to you, you say what
 does not work for you, and only then does it write the rest.
 
-## Courses I built with it
+## A course I built with it
 
-- [Product management course](https://artifacts.roycekim.com/PM-Course-20261223)
 - [FDE (forward deployed engineer) course](https://artifacts.roycekim.com/FDE-Course-v2-20261230)
 
-Both sit behind my own sign-in, so the links will ask you for a password. To see what the skills produce, read
-the [Git basics example](examples/git-basics/README.md) in this repo.
+To see the Markdown the skills produce, read the [Git basics example](examples/git-basics/README.md) in this repo.
 
 ## Install
 
