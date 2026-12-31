@@ -1,5 +1,6 @@
-"""Site build: budgets, one page per preset, link check and no model calls."""
+"""Site build: budgets, one page per finished preset, link check and no model calls."""
 import importlib.util
+import re
 import tempfile
 import time
 import unittest
@@ -23,13 +24,13 @@ class SiteBuild(unittest.TestCase):
         self.assertEqual(site.broken_links(self.out), [])
         self.assertLess(time.perf_counter() - start, 2.0)
         pages = list(self.out.glob("*.html"))
-        self.assertEqual(len(pages), 1 + len(list((ROOT / "styles" / "presets").glob("*.yaml"))))
+        finished = [p for p in (ROOT / "site" / "content" / "presets").glob("*.html") if not site.read_content(p)[3]]
+        self.assertEqual(len(pages), 1 + len(finished))
         self.assertLess(sum(p.stat().st_size for p in self.out.iterdir()), 40_000)
 
     def test_each_page_has_its_preset_colours(self):
-        site.build(self.out)
         for preset in (ROOT / "styles" / "presets").glob("*.yaml"):
-            page = (self.out / f"{preset.stem}.html").read_text(encoding="utf-8")
+            page = site.render("Title", preset.stem, "", "")
             tokens = site.read_tokens(preset.stem)
             for key in ("light.accent", "dark.background"):
                 self.assertIn(f"--{key.split('.')[1]}: {tokens[key]};", page)
@@ -38,6 +39,21 @@ class SiteBuild(unittest.TestCase):
     def test_home_shows_the_readme_install_commands(self):
         site.build(self.out)
         self.assertIn("./install.sh --dry-run", (self.out / "index.html").read_text(encoding="utf-8"))
+
+    def test_draft_preset_pages_are_not_published(self):
+        site.build(self.out)
+        home = (self.out / "index.html").read_text(encoding="utf-8")
+        for path in (ROOT / "site" / "content" / "presets").glob("*.html"):
+            if site.read_content(path)[3]:
+                self.assertFalse((self.out / path.name).exists(), path.name)
+                self.assertNotIn(f'href="{path.name}"', home)
+
+    def test_home_request_budget(self):
+        site.build(self.out)
+        home = (self.out / "index.html").read_text(encoding="utf-8")
+        # the page itself, shared.css and the font stylesheet
+        loaded = re.findall(r'<(?:link rel="stylesheet" href|script src|img src)="([^"]+)"', home)
+        self.assertLessEqual(1 + len(loaded), 3, loaded)
 
     def test_broken_links_are_found(self):
         self.out.mkdir()

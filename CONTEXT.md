@@ -22,6 +22,7 @@ method in `skills/`; the install script, the example and the render step support
 | style preset | The colours, fonts and spacing for one field, as tokens | theme pack, skin |
 | site | The public pages about the course factory, built from `site/content/` | app, portal |
 | preset page | The site's example course page for one style preset | demo, template page |
+| draft | A preset page that is not finished (`draft: yes` in its file). The site does not build or link it | placeholder, hidden page |
 | staging | The copy of the site that a merge deploys first, hidden from search engines | preview, test server |
 | prod | The public copy of the site, which only takes a build that passed on staging | live |
 | render step | The plain-code step that turns a course folder into a course site (`scripts/build-site.sh`) | generator, exporter |
@@ -40,5 +41,5 @@ method in `skills/`; the install script, the example and the render step support
 - The render step is plain code. It makes no AI calls, and it replaces only a folder it built itself.
 - A Markdown course has the headings in `templates/`, whatever the learner profile says.
 - The learner is never labelled with a learning style.
-- Every style preset has exactly one preset page.
+- Every style preset has exactly one preset page. A draft is never published.
 - Prod takes only a build that passed the staging check.

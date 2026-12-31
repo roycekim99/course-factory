@@ -10,8 +10,8 @@ fail() { echo "check failed: $*" >&2; exit 1; }
 [ "$(get "$base/healthz?c=$sha")" = "$sha" ] || fail "the running build is not $sha"
 home=$(get "$base/?c=$sha")
 echo "$home" | grep -q "Course factory" || fail "home page text"
-pages=$(echo "$home" | grep -o 'href="[a-z-]*\.html"' | cut -d'"' -f2)
-[ -n "$pages" ] || fail "no example pages linked"
+pages=$(echo "$home" | grep -o 'href="[a-z-]*\.\(html\|css\)"' | cut -d'"' -f2 | sort -u)
+[ -n "$pages" ] || fail "no pages linked"
 for page in $pages; do
   get -o /dev/null "$base/$page?c=$sha"
 done
@@ -24,4 +24,4 @@ else
   echo "$headers" | grep -qi '^x-robots-tag: noindex' && fail "prod is marked noindex"
   echo "$robots" | grep -qx 'Allow: /' || fail "robots.txt"
 fi
-echo "ok: $base $stage, home and $(echo "$pages" | wc -l) example pages"
+echo "ok: $base $stage, home and $(echo "$pages" | wc -l) linked files"

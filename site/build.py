@@ -77,7 +77,7 @@ def read_tokens(name):
 def read_content(path):
     head, _, body = path.read_text(encoding="utf-8").partition("\n\n")
     meta = dict(line.split(": ", 1) for line in head.splitlines())
-    return meta["title"], meta["style"], body.strip()
+    return meta["title"], meta["style"], body.strip(), meta.get("draft") == "yes"
 
 
 def install_blocks():
@@ -123,13 +123,15 @@ def build(out):
     shutil.copyfile(SITE / "shared.css", out / "shared.css")
     examples = []
     for name in presets:
-        title, style, body = read_content(CONTENT / "presets" / f"{name}.html")
+        title, style, body, draft = read_content(CONTENT / "presets" / f"{name}.html")
+        if draft:  # an unfinished page is not published: not built, not linked
+            continue
         if style != name:
             raise SystemExit(f"{name}.html: style is '{style}', expected '{name}'")
         (out / f"{name}.html").write_text(render(title, style, body, ""), encoding="utf-8")
         examples.append(f'<li><a href="{name}.html">{html.escape(title)}</a></li>')
 
-    title, style, body = read_content(CONTENT / "home.html")
+    title, style, body, _ = read_content(CONTENT / "home.html")
     blocks = install_blocks()
     commands = [line.split(" #", 1)[0].rstrip() for line in blocks[0].splitlines()
                 if "--dry-run" not in line]
@@ -137,7 +139,9 @@ def build(out):
     install_steps = "\n".join(f"<pre><code>{html.escape(block.rstrip())}</code></pre>" for block in blocks)
     body = body.replace("<!-- quickstart -->", f"<pre><code>{quickstart}</code></pre>")
     body = body.replace("<!-- install -->", install_steps)
-    body = body.replace("<!-- examples -->", "\n".join(examples))
+    listed = ('<details class="preset-links">\n  <summary>Browse style presets</summary>\n  <ul>\n'
+              + "\n".join(examples) + "\n  </ul>\n</details>") if examples else ""
+    body = body.replace("<!-- examples -->", listed)
     home_css = (SITE / "home.css").read_text(encoding="utf-8")
     (out / "index.html").write_text(render(title, style, body, home_css, is_home=True),
                                    encoding="utf-8")
