@@ -24,4 +24,6 @@
 
 ### Chapter 1: <Title>
 
+#### Part 1: <Title>
+
 - [<name>](<address>)

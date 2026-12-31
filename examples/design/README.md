@@ -41,32 +41,62 @@ Each part is one sitting of 20 to 30 minutes. The pilot chapter is chapter 1.
 
 ### Chapter 1
 
+#### Part 1: Contrast is one number you can compute
+
 - [W3C: Understanding contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html): 4.5 and 3 thresholds, large text sizes, exemptions, no rounding.
 - [W3C: Technique G18](https://www.w3.org/WAI/WCAG22/Techniques/general/G18): the luminance and ratio formula.
-- [WebAIM: Contrast and color accessibility](https://webaim.org/articles/contrast/): opacity, images behind text, links without underlines.
-- [W3C: Understanding non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html): 3 to 1 for borders, focus indicators and graphics.
 - [Chrome DevTools: contrast](https://developer.chrome.com/docs/devtools/accessibility/contrast): the colour picker and Lighthouse steps.
 - [MDN: Colour contrast](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast): AA and AAA table.
 
+#### Part 2: Find the pairs that fail in your own app
+
+- [WebAIM: Contrast and color accessibility](https://webaim.org/articles/contrast/): opacity, images behind text, links without underlines.
+- [Chrome DevTools: contrast](https://developer.chrome.com/docs/devtools/accessibility/contrast): the colour picker and Lighthouse steps.
+
+#### Part 3: Borders, focus rings and big text have their own bar
+
+- [W3C: Understanding contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html): 4.5 and 3 thresholds, large text sizes, exemptions, no rounding.
+- [WebAIM: Contrast and color accessibility](https://webaim.org/articles/contrast/): opacity, images behind text, links without underlines.
+- [W3C: Understanding non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html): 3 to 1 for borders, focus indicators and graphics.
+
 ### Chapter 2
 
+#### Part 1: Set font sizes in rem
+
 - [MDN: font-size](https://developer.mozilla.org/en-US/docs/Web/CSS/font-size): px against rem and em, em stacking.
+- [US Web Design System: typography](https://designsystem.digital.gov/components/typography/): 16px body text, line length, line height.
+
+#### Part 2: Make fluid headings that still zoom
+
 - [MDN: clamp()](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp): syntax and the advice that the maximum be at least twice the minimum.
 - [Smashing Magazine: accessibility and fluid type](https://www.smashingmagazine.com/2023/11/addressing-accessibility-concerns-fluid-type/): the maximum at most 2.5 times the minimum.
 - [W3C: Understanding resize text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html): 200% and the viewport unit failure.
+- [web.dev: Learn design, typography](https://web.dev/learn/design/typography): clamp, no vw alone, 45 to 75 characters.
+
+#### Part 3: Zoom must not break the page
+
 - [W3C: Understanding reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html): 320 CSS pixels, 400% zoom, exceptions.
 - [MDN: viewport meta](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport): why not to block zoom, iOS behaviour.
-- [web.dev: Learn design, typography](https://web.dev/learn/design/typography): clamp, no vw alone, 45 to 75 characters.
-- [US Web Design System: typography](https://designsystem.digital.gov/components/typography/): 16px body text, line length, line height.
 
 ### Chapter 3
 
+#### Part 1: Cap the line length
+
 - [W3C: Understanding visual presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html): 80 characters, spacing, justification.
-- [W3C: Understanding text spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html): the four override values and clipping failures.
-- [MDN: line-height](https://developer.mozilla.org/en-US/docs/Web/CSS/line-height): unitless values, 1.5, the default of about 1.2.
 - [MDN: length units](https://developer.mozilla.org/en-US/docs/Web/CSS/length): what ch, em and rem measure.
 - [Practical Typography: line length](https://practicaltypography.com/line-length.html): 45 to 90 characters.
+- [web.dev: Learn accessibility, typography](https://web.dev/learn/accessibility/typography): narrow columns, caps, italics, justification.
+- [US Web Design System: typography](https://designsystem.digital.gov/components/typography/): measure of 45 to 90, near 66.
+
+#### Part 2: Give lines and paragraphs room
+
+- [W3C: Understanding visual presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html): 80 characters, spacing, justification.
+- [MDN: line-height](https://developer.mozilla.org/en-US/docs/Web/CSS/line-height): unitless values, 1.5, the default of about 1.2.
 - [Practical Typography: line spacing](https://practicaltypography.com/line-spacing.html): 120% to 145%.
 - [W3C: Technique C21](https://www.w3.org/WAI/WCAG22/Techniques/css/C21): line-height 1.5 on the body.
 - [web.dev: Learn accessibility, typography](https://web.dev/learn/accessibility/typography): narrow columns, caps, italics, justification.
 - [US Web Design System: typography](https://designsystem.digital.gov/components/typography/): measure of 45 to 90, near 66.
+
+#### Part 3: Test that readers can add their own spacing
+
+- [W3C: Understanding text spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html): the four override values and clipping failures.

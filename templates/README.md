@@ -14,4 +14,5 @@ Run `check-output.sh <course folder>` when the files are written. It lists what 
 
 Then `build-site.sh <course folder> <out folder>` turns the course into a website. It reads these headings,
 the `**Check:**` lines and the `Style preset:` line, so keep them as they are written here. Under `## Sources`,
-give each chapter its own `### Chapter N: <Title>` heading, because a chapter's pages show only the links under it.
+give each chapter its own `### Chapter N: <Title>` heading and each part a `#### Part M: <Title>` heading below it,
+because a page shows only the links under its own heading and the links in its own text.

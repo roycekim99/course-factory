@@ -19,6 +19,8 @@ FENCE = re.compile(r"^\s*(```+|~~~+)\s*([\w+-]*)")
 ITEM = re.compile(r"^( *)([-*+]|\d+[.)])\s+(.*)$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
 CHAPTER_SOURCES = re.compile(r"###\s+Chapter\s+(\d+)\b")
+PART_SOURCES = re.compile(r"####\s+Part\s+(\d+)\b")
+OUTSIDE_LINK = re.compile(r'<a href="(https?://[^"]+)">(.*?)</a>', re.S)
 DETAILS = re.compile(r"^\s*<details[^>]*>\s*(?:<summary>(.*?)</summary>)?\s*(.*)$")
 ROW = re.compile(r"^\s*\|.*\|\s*$")
 RULER = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
@@ -266,40 +268,71 @@ def safe(body: str) -> str:
     return body.replace("{{", "&#123;&#123;").replace("<!-- viz:", "<!-- viz ")
 
 
-def chapter_sources(md: Markdown, lines: list[str]) -> dict[int, str]:
-    """The sources each chapter's pages show, by chapter number: the lines before
-    the first `###` heading, then the lines under that chapter's own
-    `### Chapter N` heading. A chapter with no lines of its own is left out."""
-    top: list[str] = []
-    own: dict[int, list[str]] = {}
-    here = top
+def page_sources(lines: list[str]) -> tuple[list[str], dict[int, dict[int | None, list[str]]], list[str]]:
+    """Split the README's Sources section: (the lines before the first `###`
+    heading, {chapter number: {part number: its lines}}, the headings that name
+    no chapter or part). Part None is the chapter's opening page: the lines under
+    `### Chapter N` before any `#### Part M` heading. A page with no lines of its
+    own is left out."""
+    note: list[str] = []
+    own: dict[int, dict[int | None, list[str]]] = {}
+    stray: list[str] = []
+    here, chapter = note, 0
     for line in lines:
         if line.startswith("### "):
             m = CHAPTER_SOURCES.match(line)
-            here = own.setdefault(int(m.group(1)), []) if m else []
+            chapter = int(m.group(1)) if m else 0
+            here = own.setdefault(chapter, {}).setdefault(None, []) if m else []
+            if not m:
+                stray.append(line.strip())
+        elif line.startswith("#### "):
+            m = PART_SOURCES.match(line)
+            here = own[chapter].setdefault(int(m.group(1)), []) if m and chapter else []
+            if not (m and chapter):
+                stray.append(line.strip())
         else:
             here.append(line)
-    note = md.blocks(top)
-    return {n: note + md.blocks(mine) for n, mine in own.items() if any(x.strip() for x in mine)}
+    kept = {c: {p: x for p, x in parts.items() if any(y.strip() for y in x)} for c, parts in own.items()}
+    return note, {c: parts for c, parts in kept.items() if parts}, stray
 
 
-def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str], list[dict]]:
-    """The pages of one chapter and the roadmap nodes of its sub chapters: the
-    opening page, one page per part, then the finish page with the quiz."""
+def chapter_pages(md: Markdown, ch: dict, note: list[str],
+                  own: dict[int | None, list[str]]) -> tuple[dict[str, str], list[dict], set[int]]:
+    """The pages of one chapter, the roadmap nodes of its sub chapters and the
+    numbers of its parts. The pages are the opening page, one page per part, then
+    the finish page with the quiz. own is this chapter's source lines by part
+    number, as page_sources gives them."""
     num = ch["num"]
     text = (md.folder / ch["file"]).read_text(encoding="utf-8-sig")
     _, intro, sections = split(text.splitlines())
     opening, parts, finish = [], [], []
     for heading, lines in sections:
-        m = re.match(r"Part \d+:\s*(.+)", heading)
+        m = re.match(r"Part (\d+):\s*(.+)", heading)
         if m:
-            parts.append((plain(m.group(1)), lines))
+            parts.append((int(m.group(1)), plain(m.group(2)), lines))
         else:
             (finish if parts else opening).append((heading, lines))
 
-    def meta(title: str, lede: str, objectives: list[str], short: str | None = None) -> dict:
-        return {"title": title, "short": short or title, "description": f"{ch['title']}: {title}",
-                "lede": lede, "objectives": objectives, "sources": sources}
+    def sources(mine: list[str], texts: list[str]) -> str:
+        """What one page shows under Sources: the lines the README lists for it,
+        then every outside link in the page's own text that is not listed yet."""
+        listed = md.blocks(note + mine)
+        found = [m for text in texts for m in OUTSIDE_LINK.finditer(text)]
+        if not mine and not found:
+            return ""
+        cited: dict[str, str] = {}
+        for m in found:
+            if f'href="{m.group(1)}"' not in listed:
+                cited.setdefault(m.group(1), m.group(2))
+        if not cited:
+            return listed
+        return listed + "<ul>" + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in cited.items()) + "</ul>"
+
+    def make(mine: list[str], title: str, lede: str, objectives: list[str],
+             body: list[tuple[str, str, str]], short: str | None = None) -> str:
+        return page({"title": title, "short": short or title, "description": f"{ch['title']}: {title}",
+                     "lede": lede, "objectives": objectives,
+                     "sources": sources(mine, [lede, *objectives, *(b for _, _, b in body)])}, body)
 
     def section(heading: str, lines: list[str]) -> tuple[str, str, str]:
         sid = "quiz" if heading == "Chapter quiz" else slug(heading)
@@ -307,7 +340,7 @@ def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str],
 
     can_do = " ".join(x.strip() for x in intro if x.strip())
     lede = md.inline(f"You build: {ch['build']}") if ch["build"] else ""
-    pages = {f"ch{num:02d}": page(meta(ch["title"], lede, [md.inline(can_do)] if can_do else []),
+    pages = {f"ch{num:02d}": make(own.get(None, []), ch["title"], lede, [md.inline(can_do)] if can_do else [],
                                   [section(h, b) for h, b in opening])}
     nodes: list[dict] = []
 
@@ -316,7 +349,7 @@ def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str],
         pages[pid] = body
         nodes.append({"id": pid, "name": title, "short": title, "needs": [nodes[-1]["id"]] if nodes else []})
 
-    for title, lines in parts:
+    for number, title, lines in parts:
         cut = next((i for i, x in enumerate(lines) if x.startswith("**Check:**")), len(lines))
         idea, check = lines[:cut], lines[cut:]
         lede, how = lead(md.blocks(idea))
@@ -326,14 +359,14 @@ def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str],
             stop = next((i for i, x in enumerate(check) if x.lstrip().startswith("<details") or not x.strip()), len(check))
             question = md.inline(" ".join(x.strip() for x in check[:stop]).removeprefix("**Check:**").strip())
             body.append(("check", "Check", md.blocks([check[0].removeprefix("**Check:**").strip(), *check[1:]])))
-        add(title, page(meta(title, lede, [f"Answer this: {question}"] if question else []), body))
+        add(title, make(own.get(number, []), title, lede, [f"Answer this: {question}"] if question else [], body))
     if finish:
         title = "Put it together and take the quiz"
-        add(title, page(meta(title, "The whole chapter once more, then the project and the quiz without looking.",
-                             ["finish the chapter project on your own", "answer the chapter quiz"], "Finish and quiz"),
-                        [section(h, b) for h, b in finish]))
+        add(title, make([], title, "The whole chapter once more, then the project and the quiz without looking.",
+                        ["finish the chapter project on your own", "answer the chapter quiz"],
+                        [section(h, b) for h, b in finish], "Finish and quiz"))
     ch["steps"] = [n["id"] for n in nodes]
-    return pages, nodes
+    return pages, nodes, {number for number, _, _ in parts}
 
 
 def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
@@ -354,7 +387,7 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
             questions[row[0]] = plain(row[1])
             chapters[int(home) - 1]["questions"].append(int(row[0]))
     sources = md.blocks(named.get("Sources", []))          # the overview shows every line
-    own = chapter_sources(md, named.get("Sources", []))
+    note, own, stray = page_sources(named.get("Sources", []))
     bare = [str(c["num"]) for c in chapters if c["num"] not in own]
     if sources and bare:
         print(f"README.md: no sources for chapter {', '.join(bare)}; put their links under a '### Chapter N' heading",
@@ -364,13 +397,20 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
     (out / "data").mkdir()
     nodes: list[dict] = []
     for ch in chapters:
-        pages, made = chapter_pages(md, ch, own.get(ch["num"], ""))
+        mine = own.get(ch["num"], {})
+        pages, made, numbers = chapter_pages(md, ch, note, mine)
+        stray += [f"#### Part {p} (chapter {ch['num']})" for p in mine if p is not None and p not in numbers]
         if made:          # a chapter starts where the chapters it needs end
             made[0]["needs"] = [chapters[x - 1]["steps"][-1] for x in ch["needs"]
                                 if x < ch["num"] and chapters[x - 1]["steps"]]
         nodes += made
         for pid, body in pages.items():
             (out / "content" / f"{pid}.html").write_text(body, encoding="utf-8")
+
+    stray += [f"### Chapter {n}" for n in own if not 1 <= n <= len(chapters)]
+    if stray:
+        print(f"README.md: no page for source heading {', '.join(map(repr, stray))}; "
+              "their links show on the overview only", file=sys.stderr)
 
     title = plain(title) or folder.name
     lede, rest = lead(md.blocks(intro))
@@ -388,7 +428,7 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
         del c["file"]
     (out / "data" / "course.json").write_text(json.dumps({
         "title": title, "parts": [{"title": "Chapters", "chapters": chapters}], "questions": questions,
-        "sources_note": "The sources for this chapter. Go to them when you want more than this page gives you."}),
+        "sources_note": "The sources for this page. Go to them when you want more than this page gives you."}),
         encoding="utf-8")
     (out / "data" / "roadmap.json").write_text(json.dumps({"nodes": nodes}), encoding="utf-8")
     style = re.search(r"(?m)^\s*[-*]\s*Style preset:[ \t]*(\S+)", "\n".join(named.get("Learner brief", [])))

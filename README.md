@@ -51,10 +51,13 @@ The command builds into a new or empty folder, or over a site it built before. I
 alone, so change the Markdown and run it again instead of editing the HTML.
 
 The learner brief in the course's `README.md` is left off the website, so what it says about you stays in
-the Markdown. Under `## Sources`, put each chapter's links under its own `### Chapter N` heading. A chapter's pages
-show only that chapter's links, plus any lines you put above the first `###` heading, and the overview shows the
-whole list.
-If some chapters get no links, the build prints one line naming them.
+the Markdown. Under `## Sources`, give each chapter a `### Chapter N` heading and put each part's links under a
+`#### Part M` heading below it. A page shows only its own links: a part page shows the links under its
+`#### Part M` heading, and the chapter's opening page shows the links that sit directly under `### Chapter N`.
+A link you write in a page's own text is listed on that page too, and it is the only way the finish page gets
+sources. Lines above the first `###` heading go on every page that has sources, and the overview shows the whole list.
+If some chapters get no links, the build prints one line naming them. If a heading under `## Sources` matches no
+chapter or part, it prints one line naming the heading, and those links show on the overview only.
 
 The colours and fonts follow the `Style preset:` line in the course's learner brief. `--style` on the command
 wins over that line and takes a preset name such as `finance` or the path of your own `.yaml` file. With no

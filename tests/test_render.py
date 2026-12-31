@@ -1,5 +1,6 @@
 """The render step: a course folder in, a course site out."""
 import io
+import re
 import shutil
 import socket
 import subprocess
@@ -21,7 +22,7 @@ EXAMPLE = ROOT / "examples" / "git-basics"
 PAGES = 12
 BUILD_P95_SECONDS = 0.5          # about 0.03 s on a laptop; the room is for a busy CI runner
 CONTENT_READS = 1                # each course file is read once
-SOURCES_SPLITS = 1               # the Sources section is split by chapter once per build, not once per page
+SOURCES_SPLITS = 1               # the Sources section is split by page once per build, not once per page
 
 
 class Page(HTMLParser):
@@ -182,7 +183,7 @@ class CourseText(unittest.TestCase):
                   "### Chapter 2: Try an idea without breaking what works\n\n"
                   "- [Book](https://example.org/a_(b)) (chapter 2)\n")
         pages = [t for t in self.built() if 'id="sources"' in t]
-        self.assertEqual(len(pages), PAGES - 1)          # all but the table of contents
+        self.assertGreater(len(pages), 2)
         for text in pages:
             bottom = text[text.index('id="sources"'):]
             self.assertIn("From the Pro Git book.", bottom)
@@ -196,31 +197,76 @@ class CourseText(unittest.TestCase):
         text = (self.out / name).read_text(encoding="utf-8")
         return text[text.index('id="sources"'):] if 'id="sources"' in text else ""
 
-    def test_a_chapter_page_shows_only_its_own_sources(self):
+    def links(self, name):
+        return set(re.findall(r'href="(https?://[^"]+)"', self.sources(name)))
+
+    def by_page(self):
+        """The Sources section of a course whose two chapters list links for the
+        opening page and for parts, with one more link in a part's own text."""
+        self.edit("README.md", "## Sources", "## Sources\n\nRead in May.")
+        text = (self.course / "README.md").read_text(encoding="utf-8")
+        (self.course / "README.md").write_text(text[:text.index("### Chapter 1:")] + (
+            "### Chapter 1: Save versions of your work\n\n- [Whole one](https://example.org/c1)\n\n"
+            "#### Part 1: A commit\n\n- [One one](https://example.org/c1p1)\n\n"
+            "#### Part 3\n\n- [One three](https://example.org/c1p3)\n- [Both](https://example.org/both)\n\n"
+            "### Chapter 2: Try an idea\n\n#### Part 1\n\n- [Two one](https://example.org/c2p1)\n"
+            "- [Both](https://example.org/both)\n"), encoding="utf-8")
+        self.edit("01-save-your-work.md", "## Part 2: The staging area is where you pick\n",
+                  "## Part 2: The staging area is where you pick\n\n"
+                  "The [staging page](https://example.org/cited) says more, and so does [this](https://example.org/cited).\n")
+        self.edit("01-save-your-work.md", "## Part 3: Undo an edit\n",
+                  "## Part 3: Undo an edit\n\nSee [three again](https://example.org/c1p3).\n\n"
+                  "```\n[not a link](https://example.org/code)\n```\n")
         build.build(self.course, self.out)
-        first = ("Getting-Started-What-is-Git", "Git-Basics-Recording-Changes")
-        second = ("Git-Branching-Branches-in-a-Nutshell", "Git-Branching-Basic-Branching-and-Merging")
-        pages = {1: ["chapter-1.html", *(p.name for p in self.out.glob("1-*.html"))],
-                 2: ["chapter-2.html", *(p.name for p in self.out.glob("2-*.html"))]}
-        self.assertGreater(len(pages[1]), 1)
-        self.assertGreater(len(pages[2]), 1)
-        for num, mine, others in ((1, first, second), (2, second, first)):
-            for name in pages[num]:
-                bottom = self.sources(name)
-                for link in mine:
-                    self.assertIn(link, bottom, name)
-                for link in others:
-                    self.assertNotIn(link, bottom, name)
-                self.assertNotIn("<h3>Chapter", bottom, name)
-        overview = self.sources("index.html")
-        for link in first + second:
-            self.assertIn(link, overview)
-        self.assertIn("Chapter 1: Save versions of your work", overview)
+        one = sorted(p.name for p in self.out.glob("1-*.html"))
+        two = sorted(p.name for p in self.out.glob("2-*.html"))
+        site = "https://example.org/"
+        return {"chapter-1.html": {site + "c1"}, one[0]: {site + "c1p1"}, one[1]: {site + "cited"},
+                one[2]: {site + "c1p3", site + "both"}, one[3]: set(),
+                "chapter-2.html": set(), two[0]: {site + "c2p1", site + "both"}, two[1]: set(), two[2]: set(),
+                two[3]: set()}
+
+    def test_a_page_shows_only_its_own_sources(self):
+        want = self.by_page()
+        self.assertEqual(len(want), PAGES - 2)          # every page but the overview and the table of contents
+        for name, mine in want.items():
+            self.assertEqual(self.links(name), mine, name)
+            self.assertNotIn("<h3>", self.sources(name), name)
+            self.assertNotIn("<h4>", self.sources(name), name)
+            self.assertEqual("Read in May." in self.sources(name), bool(mine), name)
+
+    def test_no_page_holds_a_source_that_only_another_page_owns(self):
+        want = self.by_page()
+        for name in want:
+            for other, theirs in want.items():
+                self.assertFalse(self.links(name) & (theirs - want[name]), f"{name} shows a source of {other}")
+
+    def test_a_link_in_the_page_text_is_listed_once(self):
+        want = self.by_page()
+        cited = next(n for n, links in want.items() if links == {"https://example.org/cited"})
+        self.assertEqual(self.sources(cited).count('href="https://example.org/cited"'), 1)
+        self.assertIn(">staging page</a>", self.sources(cited))
+        third = next(n for n, links in want.items() if "https://example.org/c1p3" in links)
+        self.assertEqual(self.sources(third).count('href="https://example.org/c1p3"'), 1)
+
+    def test_the_overview_shows_every_source(self):
+        want = self.by_page()
+        listed = set().union(*want.values()) - {"https://example.org/cited"}
+        self.assertEqual(self.links("index.html"), listed)
+        self.assertIn("Part 1: A commit", self.sources("index.html"))
+
+    def test_a_chapter_list_shows_on_the_opening_page_only(self):
+        readme = self.course / "README.md"
+        readme.write_text(re.sub(r"(?m)^#### .*\n", "", readme.read_text(encoding="utf-8")), encoding="utf-8")
+        build.build(self.course, self.out)
+        first = {"https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+                 "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"}
+        for name, mine in (("chapter-1.html", first), *((p.name, set()) for p in self.out.glob("1-*.html"))):
+            self.assertEqual(self.links(name) & first, mine, name)
 
     def test_a_chapter_with_no_sources_of_its_own_shows_none(self):
         self.edit("README.md", "### Chapter 2: Try an idea without breaking what works\n", "### Further reading\n")
         build.build(self.course, self.out)
-        self.assertIn("Getting-Started-What-is-Git", self.sources("chapter-1.html"))
         for name in ["chapter-2.html", *(p.name for p in self.out.glob("2-*.html"))]:
             self.assertEqual(self.sources(name), "", name)
         self.assertIn("Git-Branching-Branches-in-a-Nutshell", self.sources("index.html"))
@@ -235,8 +281,40 @@ class CourseText(unittest.TestCase):
         self.assertEqual(self.warned("whole"), "")
         self.edit("README.md", "### Chapter 1:", "### Chapter One:")
         self.edit("README.md", "### Chapter 2:", "### Chapter 9:")
-        self.assertEqual(self.warned("bare"), "README.md: no sources for chapter 1, 2; "
-                                              "put their links under a '### Chapter N' heading\n")
+        bare = self.warned("bare").splitlines()
+        self.assertEqual(bare[0], "README.md: no sources for chapter 1, 2; "
+                                  "put their links under a '### Chapter N' heading")
+        self.assertEqual(len(bare), 2)
+
+    def test_source_headings_that_match_no_page_are_named_in_one_line(self):
+        self.by_page()
+        self.assertEqual(self.warned("matched"), "")
+        self.edit("README.md", "#### Part 3\n", "#### Part 7\n")
+        self.edit("README.md", "#### Part 1: A commit", "#### Prat 1")
+        self.edit("README.md", "### Chapter 2: Try an idea",
+                  "### Chapter 9\n\n- [Nine](https://example.org/c9)\n\n### Chapter Two")
+        self.assertEqual(self.warned("stray").splitlines()[1:], [
+            "README.md: no page for source heading '#### Prat 1', '### Chapter Two', '#### Part 1', "
+            "'#### Part 7 (chapter 1)', '### Chapter 9'; their links show on the overview only"])
+
+    def test_part_sources_follow_the_number_in_the_part_heading(self):
+        self.by_page()
+        self.edit("01-save-your-work.md", "## Part 3: Undo an edit", "## Part 7: Undo an edit")
+        self.edit("README.md", "#### Part 3\n", "#### Part 7\n")
+        build.build(self.course, self.out)
+        third = sorted(p.name for p in self.out.glob("1-*.html"))[2]
+        self.assertEqual(self.links(third), {"https://example.org/c1p3", "https://example.org/both"})
+
+    def test_a_note_link_cited_in_the_page_text_is_listed_once(self):
+        self.by_page()
+        self.edit("README.md", "Read in May.", "Read in [May](https://example.org/note).")
+        second = sorted(p.name for p in self.out.glob("2-*.html"))[1]
+        chapter = self.course / "02-try-an-idea.md"
+        text = chapter.read_text(encoding="utf-8")
+        chapter.write_text(re.sub(r"(?m)^(## Part 2:.*\n)", r"\1\n[May](https://example.org/note)\n", text),
+                           encoding="utf-8")
+        build.build(self.course, self.out)
+        self.assertEqual(self.sources(second).count('href="https://example.org/note"'), 1)
 
     def test_learner_brief_stays_off_the_site(self):
         self.edit("README.md", "## Learner brief\n", "## Learner brief\n\n- Secret: zebra-7\n")
@@ -264,7 +342,7 @@ class CourseText(unittest.TestCase):
             chapter.write_text(f"# Chapter 1: T\n\n## Part 1: P\n\n{block}\n", encoding="utf-8")
             text = "".join(build.markdown_course.chapter_pages(
                 build.markdown_course.Markdown(self.course, {}),
-                {"num": 1, "title": "T", "file": chapter.name, "build": ""}, "")[0].values())
+                {"num": 1, "title": "T", "file": chapter.name, "build": ""}, [], {})[0].values())
             self.assertIn('"lede": ""', text.split("<!-- meta ")[-1], block)
             self.assertIn(self.blocks(block), text, block)
 
@@ -322,9 +400,9 @@ class Metrics(unittest.TestCase):
                 start = time.perf_counter()
                 build.build(EXAMPLE, Path(tmp) / str(i))
                 times.append(time.perf_counter() - start)
-            split = mock.Mock(wraps=build.markdown_course.chapter_sources)
+            split = mock.Mock(wraps=build.markdown_course.page_sources)
             with mock.patch.object(Path, "read_text", read), \
-                    mock.patch.object(build.markdown_course, "chapter_sources", split):
+                    mock.patch.object(build.markdown_course, "page_sources", split):
                 names = build.build(EXAMPLE, Path(tmp) / "counted")
             # a learner's own course has no link out to the public gallery
             self.assertNotIn("Back to course examples", (Path(tmp) / "counted" / "index.html").read_text(encoding="utf-8"))

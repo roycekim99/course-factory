@@ -37,44 +37,75 @@
 
 ### Chapter 1
 
-- [RFC 9499, DNS terminology](https://www.rfc-editor.org/rfc/rfc9499.html): stub and recursive resolver, authoritative server, referral, TTL, NODATA, SERVFAIL
-- [RFC 2308, negative caching](https://www.rfc-editor.org/rfc/rfc2308.html): how "no such name" answers are cached and for how long
-- [RFC 1035, DNS](https://www.rfc-editor.org/rfc/rfc1035.html): header flags and response codes
+#### Part 1: Ask the question your user's machine asks
+
 - [RFC 6761, special-use names](https://www.rfc-editor.org/rfc/rfc6761.html): .invalid and the example domains
-- [host manual page](https://manpages.debian.org/bookworm/bind9-host/host.1.en.html): the -v, -r and -t options and the default server
-- [dig manual page](https://manpages.debian.org/bookworm/bind9-dnsutils/dig.1.en.html): @server, +short, +trace, +norecurse
-- [Google Public DNS JSON API](https://developers.google.com/speed/public-dns/docs/doh/json): the Status field and the cd flag
 - [resolvectl manual](https://www.freedesktop.org/software/systemd/man/latest/resolvectl.html): query, status, flush-caches
 - [nsswitch.conf manual page](https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html): the order of name lookup sources
 - [libcurl error codes](https://curl.se/libcurl/c/libcurl-errors.html): meaning of error 6
 
+#### Part 2: Read the three kinds of bad answer
+
+- [RFC 9499, DNS terminology](https://www.rfc-editor.org/rfc/rfc9499.html): stub and recursive resolver, authoritative server, referral, TTL, NODATA, SERVFAIL
+- [RFC 1035, DNS](https://www.rfc-editor.org/rfc/rfc1035.html): header flags and response codes
+- [host manual page](https://manpages.debian.org/bookworm/bind9-host/host.1.en.html): the -v, -r and -t options and the default server
+- [Google Public DNS JSON API](https://developers.google.com/speed/public-dns/docs/doh/json): the Status field and the cd flag
+
+#### Part 3: Go past the cache and ask the owner
+
+- [RFC 9499, DNS terminology](https://www.rfc-editor.org/rfc/rfc9499.html): stub and recursive resolver, authoritative server, referral, TTL, NODATA, SERVFAIL
+- [RFC 2308, negative caching](https://www.rfc-editor.org/rfc/rfc2308.html): how "no such name" answers are cached and for how long
+- [host manual page](https://manpages.debian.org/bookworm/bind9-host/host.1.en.html): the -v, -r and -t options and the default server
+- [dig manual page](https://manpages.debian.org/bookworm/bind9-dnsutils/dig.1.en.html): @server, +short, +trace, +norecurse
+- [resolvectl manual](https://www.freedesktop.org/software/systemd/man/latest/resolvectl.html): query, status, flush-caches
+
 ### Chapter 2
+
+#### Part 1: Refused and timed out are different clues
 
 - [RFC 9293, TCP](https://www.rfc-editor.org/rfc/rfc9293.html): the three-way handshake and the reset from a closed port
 - [nc manual page](https://man.openbsd.org/nc.1): the -v, -z and -w options
 - [curl manual page](https://man7.org/linux/man-pages/man1/curl.1.html): exit codes, --resolve and --connect-timeout
-- [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html): order of the handshake messages
-- [RFC 6066, TLS extensions](https://www.rfc-editor.org/rfc/rfc6066.html): why SNI exists
+- [libcurl error codes](https://curl.se/libcurl/c/libcurl-errors.html): errors 7, 28, 35 and 60
+
+#### Part 2: Read the certificate error like a sentence
+
 - [RFC 9525, service identity](https://www.rfc-editor.org/rfc/rfc9525.html): matching a name against the certificate, wildcards
-- [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996.html): TLS 1.0 and 1.1 are deprecated
 - [openssl s_client](https://docs.openssl.org/3.0/man1/openssl-s_client/): -servername, -showcerts, -verify_return_error
 - [OpenSSL verification options](https://docs.openssl.org/3.0/man1/openssl-verification-options/): chain building and trust anchors
 - [Let's Encrypt chains of trust](https://letsencrypt.org/certificates/): why a server sends intermediates
 - [badssl.com](https://badssl.com/): the broken test sites used in the exercises
 - [libcurl error codes](https://curl.se/libcurl/c/libcurl-errors.html): errors 7, 28, 35 and 60
 
+#### Part 3: Name the server you want, and speak a version it accepts
+
+- [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html): order of the handshake messages
+- [RFC 6066, TLS extensions](https://www.rfc-editor.org/rfc/rfc6066.html): why SNI exists
+- [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996.html): TLS 1.0 and 1.1 are deprecated
+- [openssl s_client](https://docs.openssl.org/3.0/man1/openssl-s_client/): -servername, -showcerts, -verify_return_error
+- [badssl.com](https://badssl.com/): the broken test sites used in the exercises
+- [libcurl error codes](https://curl.se/libcurl/c/libcurl-errors.html): errors 7, 28, 35 and 60
+
 ### Chapter 3
+
+#### Part 1: The status code says who answered and what they thought
 
 - [MDN HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status): classes and individual codes
 - [MDN 503](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/503): temporary outages and Retry-After
 - [MDN Host header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Host): how one address serves many sites
 - [MDN Age header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Age): how long a cached copy has been held
+- [Cloudflare 5xx errors](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/): codes 520 to 526
+
+#### Part 2: Split "it's slow" into phases
+
 - [curl manual page](https://man7.org/linux/man-pages/man1/curl.1.html): the timing variables
+
+#### Part 3: Open the browser and hand it over
+
 - [Chrome DevTools Network panel](https://developer.chrome.com/docs/devtools/network): opening the panel and reading a request
 - [Chrome DevTools Network reference](https://developer.chrome.com/docs/devtools/network/reference/): Preserve log, Disable cache, Timing phases, HAR export
 - [Chromium network error list](https://chromium.googlesource.com/chromium/src/+/main/net/base/net_error_list.h): the meaning of browser error names
 - [libcurl error codes](https://curl.se/libcurl/c/libcurl-errors.html): error 52, nothing returned
-- [Cloudflare 5xx errors](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/): codes 520 to 526
 
 ## About the command output
 

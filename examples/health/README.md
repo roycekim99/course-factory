@@ -37,9 +37,17 @@
 
 ### Chapter 1
 
+#### Part 1: Added sugar is sugar that someone put in
+
+- [FDA: Added Sugars on the Nutrition Facts Label](https://www.fda.gov/food/nutrition-facts-label/added-sugars-nutrition-facts-label): what added sugar is, the 50 gram Daily Value, the yogurt example.
+- [CDC: Facts about added sugars](https://www.cdc.gov/nutrition/data-statistics/added-sugars.html): health effects and main sources.
+- [American Heart Association: Added Sugars](https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/added-sugars): adult limits and 4 calories per gram.
+- [HealthyChildren.org: Reduce added sugar in your child's diet](https://www.healthychildren.org/English/healthy-living/nutrition/Pages/How-to-Reduce-Added-Sugar-in-Your-Childs-Diet.aspx): limits for children, hidden foods, juice amounts.
+
+#### Part 2: Pick a limit for each person
+
 - [FDA: Added Sugars on the Nutrition Facts Label](https://www.fda.gov/food/nutrition-facts-label/added-sugars-nutrition-facts-label): what added sugar is, the 50 gram Daily Value, the yogurt example.
 - [CDC: Get the Facts, Added Sugars](https://www.cdc.gov/nutrition/php/data-research/added-sugars.html): the newest US limits for children under 11 and per meal.
-- [CDC: Facts about added sugars](https://www.cdc.gov/nutrition/data-statistics/added-sugars.html): health effects and main sources.
 - [AAFP: Dietary Guidelines for 2025 to 2030](https://aafp.org/afp/2026/0700/practice-guidelines-dietary-guidelines): 10 grams per meal and no added sugar under 11.
 - [Harvard Nutrition Source: the new Dietary Guidelines](https://nutritionsource.hsph.harvard.edu/2026/01/09/dietary-guidelines-for-americans-2025-2030-progress-on-added-sugar-protein-hype-saturated-fat-contradictions/): how the new advice differs from the old.
 - [American Heart Association: Added Sugars](https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/added-sugars): adult limits and 4 calories per gram.
@@ -48,11 +56,24 @@
 - [WHO: Healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet): free sugars under 10% of energy.
 - [NHS: Sugar, the facts](https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/): UK limits by age.
 
+#### Part 3: Turn grams into teaspoons and add up a day
+
+- [American Heart Association: How much sugar is too much](https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/how-much-sugar-is-too-much): 25 and 36 grams, grams to teaspoons.
+
 ### Chapter 2
+
+#### Part 1: Start with the serving size
 
 - [FDA: How to understand and use the Nutrition Facts label](https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label): two column labels, the 5% and 20% guide, "Includes".
 - [FDA: Serving size](https://www.fda.gov/food/nutrition-facts-label/serving-size-nutrition-facts-label): what a serving size means.
+
+#### Part 2: Read the added sugars line
+
+- [FDA: How to understand and use the Nutrition Facts label](https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label): two column labels, the 5% and 20% guide, "Includes".
 - [FDA: Added Sugars on the label](https://www.fda.gov/food/nutrition-facts-label/added-sugars-nutrition-facts-label): the special case for honey, syrup and sugar.
+
+#### Part 3: Find the other names in the ingredient list
+
 - [FDA: Types of food ingredients](https://www.fda.gov/food/food-additives-and-gras-ingredients-information-consumers/types-food-ingredients): ingredients are listed by weight.
 - [21 CFR 101.4](https://www.law.cornell.edu/cfr/text/21/101.4): the "2% or less" part of the list.
 - [21 CFR 101.60](https://www.law.cornell.edu/cfr/text/21/101.60): sugar free, no added sugar and reduced sugar.
@@ -61,12 +82,25 @@
 
 ### Chapter 3
 
+#### Part 1: Fix drinks first
+
 - [CDC: Rethink your drink](https://www.cdc.gov/healthy-weight-growth/rethink-your-drink/index.html): teaspoons of sugar in drinks and drink swaps.
 - [CDC: Water and healthier drinks](https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html): water in place of sweet drinks.
+- [NHS Healthier Families: Sugar](https://www.nhs.uk/healthier-families/food-facts/sugar/): diluting juice and making snacks together.
+- [HealthyChildren.org: Reduce added sugar](https://www.healthychildren.org/English/healthy-living/nutrition/Pages/How-to-Reduce-Added-Sugar-in-Your-Childs-Diet.aspx): juice by age and sauces.
+- [CDC: Facts about added sugars](https://www.cdc.gov/nutrition/data-statistics/added-sugars.html): sweet drinks as a main source, sweeteners.
+
+#### Part 2: Change breakfast and snacks
+
 - [American Heart Association: Tips for cutting down on sugar](https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/tips-for-cutting-down-on-sugar): baking, fruit, spices and sweeteners.
 - [NHS Healthier Families: Sugar](https://www.nhs.uk/healthier-families/food-facts/sugar/): diluting juice and making snacks together.
 - [NHS: Sugar, the facts](https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/): food swaps and recipes that need sugar.
-- [HealthyChildren.org: Reduce added sugar](https://www.healthychildren.org/English/healthy-living/nutrition/Pages/How-to-Reduce-Added-Sugar-in-Your-Childs-Diet.aspx): juice by age and sauces.
 - [Harvard Nutrition Source: Added sugar](https://nutritionsource.hsph.harvard.edu/carbohydrates/added-sugar-in-the-diet/): yogurt and cereal swaps, taste adjusts.
+
+#### Part 3: Cook and shop with less sugar
+
+- [American Heart Association: Tips for cutting down on sugar](https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/tips-for-cutting-down-on-sugar): baking, fruit, spices and sweeteners.
+- [NHS: Sugar, the facts](https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/): food swaps and recipes that need sugar.
+- [HealthyChildren.org: Reduce added sugar](https://www.healthychildren.org/English/healthy-living/nutrition/Pages/How-to-Reduce-Added-Sugar-in-Your-Childs-Diet.aspx): juice by age and sauces.
 - [WHO: Healthy diet](https://www.who.int/news-room/fact-sheets/detail/healthy-diet): cutting sugar without sweeteners.
 - [CDC: Facts about added sugars](https://www.cdc.gov/nutrition/data-statistics/added-sugars.html): sweet drinks as a main source, sweeteners.

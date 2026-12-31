@@ -51,9 +51,11 @@ Also find out where the course lives, if the request does not say.
    and `language` and a preset's `density` do not reach the site yet: it opens in the device's theme and keeps
    its light and dark button, so do not tell the learner otherwise. It is plain code, so do not
    write or edit the HTML yourself: change the Markdown and run it again. The learner brief is left off the site,
-   and every line under `## Sources` is shown on the overview. A chapter's pages show only the links under its
-   own `### Chapter N: <title>` heading there, plus any lines above the first `###` heading, so give every
-   chapter its own heading.
+   and every line under `## Sources` is shown on the overview. A page shows only its own sources: a part page
+   shows the links under its `#### Part M: <title>` heading (and any link in its own text), which sits below its chapter's
+   `### Chapter N: <title>` heading, and the chapter's opening page shows the links directly under the chapter
+   heading. So put each link under the part that uses it, and leave under the chapter heading only what backs
+   the chapter as a whole.
 10. **Publish.** Run the project's tests if it has any, open the pages and look at them (screenshots help), then
     publish the way the learner's project normally does.
 

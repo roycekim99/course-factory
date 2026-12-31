@@ -43,25 +43,53 @@ A short intro course for someone who has never sailed. It takes you toward going
 
 ### Chapter 1
 
-- [RYA: Do you know your points of sail?](https://www.rya.org.uk/blog/do-you-know-your-points-of-sail)
-- [Wikipedia: Point of sail](https://en.wikipedia.org/wiki/Point_of_sail)
+#### Part 1: Know what you are holding
+
 - [Discover Boating: parts of a sailboat](https://www.discoverboating.com/resources/sailing-parts)
 - [Wikipedia: glossary of nautical terms (boom vang)](https://en.wikipedia.org/wiki/Glossary_of_nautical_terms_(A-L))
 
+#### Part 3: Know where you can go and where the sail goes
+
+- [RYA: Do you know your points of sail?](https://www.rya.org.uk/blog/do-you-know-your-points-of-sail)
+- [Wikipedia: Point of sail](https://en.wikipedia.org/wiki/Point_of_sail)
+
 ### Chapter 2
 
+#### Part 3: Tack
+
 - [Fernhurst: tacking with a stern mainsheet (Topper)](https://fernhurstbooks.com/_userfiles/pages/files/topper_book_tacking_with_stern_mainsheet.pdf)
+
+#### Part 4: Get out of irons
+
 - [MIT Sailing booklet: irons, leaving, landing, capsize](https://web.mit.edu/activities/mit-sailing/SailingBooklet/booklet_unified.shtml)
 
 ### Chapter 3
 
+#### Part 3: Gybe on purpose
+
 - [Fernhurst: gybing with a stern mainsheet (Topper)](https://fernhurstbooks.com/_userfiles/pages/files/topper_book_gybing_with_stern_mainsheet.pdf)
+
+#### Part 4: Keep clear of others
+
 - [US rules for sailing vessels, 33 CFR 83.12](https://www.law.cornell.edu/cfr/text/33/83.12)
 
 ### Chapter 4
 
+#### Part 1: Decide whether to go
+
 - [US National Weather Service: cold water hazards](https://www.weather.gov/safety/coldwater)
 - [US National Weather Service: lightning safety](https://www.weather.gov/safety/lightning-safety)
-- [Fernhurst: returning your dinghy to shore](https://fernhurstbooks.com/knowledge_centre/48/returning_your_dinghy_to_shore)
+
+#### Part 2: Rig and launch
+
+- [MIT Sailing booklet: irons, leaving, landing, capsize](https://web.mit.edu/activities/mit-sailing/SailingBooklet/booklet_unified.shtml)
+
+#### Part 3: Recover from a capsize
+
 - [MIT Sailing booklet: irons, leaving, landing, capsize](https://web.mit.edu/activities/mit-sailing/SailingBooklet/booklet_unified.shtml)
 - [US Sailing: capsize recoveries](https://www.ussailing.org/news/seamanship-and-water-safety-capsize-recoveries/)
+
+#### Part 4: Land
+
+- [Fernhurst: returning your dinghy to shore](https://fernhurstbooks.com/knowledge_centre/48/returning_your_dinghy_to_shore)
+- [MIT Sailing booklet: irons, leaving, landing, capsize](https://web.mit.edu/activities/mit-sailing/SailingBooklet/booklet_unified.shtml)

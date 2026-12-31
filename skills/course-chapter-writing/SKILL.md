@@ -53,7 +53,8 @@ about 20 minutes of starting.
 - Talk to "you". Full sentences that lead into each other. Lists only for real lists.
 - Straight to the point does not mean short: put the point first, then give the whole breakdown.
 - Sources: official pages for product facts, listed at the end of the page. In a Markdown
-  course, put them in the `README.md` under `## Sources`, below that chapter's `### Chapter N` heading.
+  course, put them in the `README.md` under `## Sources`, below that chapter's `### Chapter N` heading and
+  under a `#### Part M` heading for the part that uses them. Each page shows only its own sources.
 
 ## Fitting your build
 

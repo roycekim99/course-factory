@@ -37,10 +37,24 @@ From the Pro Git book. You need Git 2.28 or newer, for `git init -b`.
 
 ### Chapter 1: Save versions of your work
 
+#### Part 1: A commit is a saved version
+
 - [What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F)
+
+#### Part 2: The staging area is where you pick
+
 - [Recording changes to the repository](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository)
 
 ### Chapter 2: Try an idea without breaking what works
 
+#### Part 1: A branch is a movable label
+
 - [Branches in a nutshell](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
+
+#### Part 2: Merge the idea back
+
+- [Basic branching and merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)
+
+#### Part 3: Fix a conflict
+
 - [Basic branching and merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)

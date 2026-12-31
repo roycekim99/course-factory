@@ -43,7 +43,7 @@ method in `skills/`; the install script, the example and the render step support
 - Every collected question has exactly one home chapter.
 - Answers stay hidden until the reader opens them.
 - The course site never shows the learner brief.
-- A chapter's pages show only that chapter's sources. The overview shows every source.
+- A page of the course site shows only its own sources: the ones the README lists under that page's heading and the links in its own text. The overview shows every source.
 - The render step is plain code. It makes no AI calls, and it replaces only a folder it built itself.
 - A Markdown course has the headings in `templates/`, whatever the learner profile says.
 - The learner is never labelled with a learning style.
