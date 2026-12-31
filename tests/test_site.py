@@ -1,0 +1,55 @@
+"""Site build: budgets, one page per preset, link check and no model calls."""
+import importlib.util
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("build", ROOT / "site" / "build.py")
+site = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(site)
+
+
+class SiteBuild(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = Path(folder.name) / "dist"
+
+    def test_budgets(self):
+        start = time.perf_counter()
+        site.build(self.out)
+        self.assertEqual(site.broken_links(self.out), [])
+        self.assertLess(time.perf_counter() - start, 2.0)
+        pages = list(self.out.iterdir())
+        self.assertEqual(len(pages), 1 + len(list((ROOT / "styles" / "presets").glob("*.yaml"))))
+        self.assertLess(sum(p.stat().st_size for p in pages), 40_000)
+
+    def test_each_page_has_its_preset_colours(self):
+        site.build(self.out)
+        for preset in (ROOT / "styles" / "presets").glob("*.yaml"):
+            page = (self.out / f"{preset.stem}.html").read_text(encoding="utf-8")
+            tokens = site.read_tokens(preset.stem)
+            for key in ("light.accent", "dark.background"):
+                self.assertIn(f"--{key.split('.')[1]}: {tokens[key]};", page)
+            self.assertIn(f'data-density="{tokens["density"]}"', page)
+
+    def test_home_shows_the_readme_install_commands(self):
+        site.build(self.out)
+        self.assertIn("./install.sh --dry-run", (self.out / "index.html").read_text(encoding="utf-8"))
+
+    def test_broken_links_are_found(self):
+        self.out.mkdir()
+        (self.out / "index.html").write_text('<a href="gone.html">a</a><a href="#no">b</a><a id="x" href="#x">c</a>')
+        self.assertEqual(site.broken_links(self.out),
+                         ["index.html: broken link gone.html", "index.html: broken link #no"])
+
+    def test_no_model_calls(self):
+        source = (ROOT / "site" / "build.py").read_text(encoding="utf-8")
+        for name in ("anthropic", "openai", "urllib", "requests", "subprocess"):
+            self.assertNotIn(f"import {name}", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

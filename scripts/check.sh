@@ -17,8 +17,8 @@ none='^$'
 scan "local path" '(/mn[t]/|/hom[e]/[a-z]|/User[s]/[a-z]|/roo[t]/)' "$none"
 scan "private network address" '\b(10\.[0-9]+|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]+\.[0-9]+\b' "$none"
 scan "email address" '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' 'git@github\.com'
-# The author's name belongs only in the license and the README.
-scan "author name" 'r[o]yce' '^(LICENSE|README\.md):'
+# The author's name belongs only in the license, the README and the site's home page.
+scan "author name" 'r[o]yce' '^(LICENSE|README\.md|site/content/home\.html):'
 if [ -n "${PRIVATE_WORDS_FILE:-}" ]; then
   while IFS= read -r word; do
     [ -z "$word" ] || scan "private word" "$word" "$none"

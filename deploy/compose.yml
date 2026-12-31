@@ -1,0 +1,22 @@
+# Run through deploy.sh, which sets APP_NAME, TAG, ROBOTS_TAG, ROBOTS_RULE and reads the server's env file.
+services:
+  web:
+    image: course-factory:${TAG}
+    restart: unless-stopped
+    environment:
+      TAG: ${TAG}
+      ROBOTS_TAG: ${ROBOTS_TAG}
+      ROBOTS_RULE: ${ROBOTS_RULE}
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${PROXY_NETWORK}"
+      - "traefik.http.routers.${APP_NAME}.rule=Host(`${APP_HOST}`)"
+      - "traefik.http.routers.${APP_NAME}.entrypoints=web"
+      - "traefik.http.routers.${APP_NAME}.middlewares=${PROXY_MIDDLEWARE:-}"
+      - "traefik.http.services.${APP_NAME}.loadbalancer.server.port=80"
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK}

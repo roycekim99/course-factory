@@ -1,0 +1,10 @@
+# The nginx image fills in ${TAG}, ${ROBOTS_TAG} and ${ROBOTS_RULE} from the environment at start.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    charset utf-8;
+    add_header X-Robots-Tag "${ROBOTS_TAG}" always;
+
+    location = /healthz { default_type text/plain; return 200 "${TAG}\n"; }
+    location = /robots.txt { default_type text/plain; return 200 "User-agent: *\n${ROBOTS_RULE}\n"; }
+}

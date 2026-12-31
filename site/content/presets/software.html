@@ -1,0 +1,30 @@
+title: Software: how a name becomes an address
+style: software
+
+<p>A short sample page. A real chapter is much longer.</p>
+<p><strong>After this page you can</strong> follow a DNS lookup and say where it can break.</p>
+
+<h2>The whole picture</h2>
+<p>In words: your computer asks a resolver, the resolver asks a root server, then the server for the ending such as .com, then the domain's own name server, which gives the address.</p>
+
+<h2>The project</h2>
+<p>Look up a domain you use and write down each server that answers on the way.</p>
+
+<h2>Guess first</h2>
+<p>You changed a domain's address a minute ago and your laptop still opens the old site. Why could that be?</p>
+<details><summary>Answer</summary><p>The old answer is still cached. Each DNS record has a time to live, and resolvers may reuse the answer until it runs out.</p></details>
+
+<h2>Part 1: Answers are cached</h2>
+<p>Asking every server for every visit would be slow, so each answer is kept for a while. That makes lookups fast and makes changes show up late.</p>
+<p><strong>Check:</strong> A record has a time to live of 3600 seconds. For how long can a resolver keep serving the old address after you change it?</p>
+<details><summary>Answer</summary><p>Up to one hour from the moment it last fetched the record.</p></details>
+
+<h2>The whole again</h2>
+<p>your computer asks a resolver, the resolver asks a root server, then the server for the ending such as .com, then the domain's own name server, which gives the address.</p>
+
+<h2>Project finish</h2>
+<p>Without looking at your notes, say the order of servers for your domain and check it with <code>dig +trace</code>.</p>
+
+<h2>Chapter quiz</h2>
+<p>A domain does not resolve on your laptop and does on your phone. What do you check first?</p>
+<details><summary>Answer</summary><p>Which resolver each one uses, and what that resolver returns for the name.</p></details>

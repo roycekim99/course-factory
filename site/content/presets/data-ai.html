@@ -1,0 +1,30 @@
+title: Data and AI: testing a model on data it has not seen
+style: data-ai
+
+<p>A short sample page. A real chapter is much longer.</p>
+<p><strong>After this page you can</strong> tell whether a model learned a pattern or only memorised its examples.</p>
+
+<h2>The whole picture</h2>
+<p>In words: you split the data, the model learns from the training part only, and you measure it on the test part.</p>
+
+<h2>The project</h2>
+<p>Split a small table of house prices, fit a model on one part and measure the error on the other.</p>
+
+<h2>Guess first</h2>
+<p>A model gets every training example right. Is it a good model?</p>
+<details><summary>Answer</summary><p>You cannot tell yet. It may have memorised them. Only examples it has not seen show that.</p></details>
+
+<h2>Part 1: Hold some data back</h2>
+<p>The test part stands in for tomorrow's data. If the model sees it during training, the score stops meaning anything.</p>
+<p><strong>Check:</strong> Training error is very low and test error is high. What is happening?</p>
+<details><summary>Answer</summary><p>The model is overfitting: it fits details of the training examples that do not repeat.</p></details>
+
+<h2>The whole again</h2>
+<p>you split the data, the model learns from the training part only, and you measure it on the test part.</p>
+
+<h2>Project finish</h2>
+<p>Report both errors for your house price model and say which one you would quote.</p>
+
+<h2>Chapter quiz</h2>
+<p>You tune a setting twenty times and keep the version with the best test score. What went wrong?</p>
+<details><summary>Answer</summary><p>The test part has now shaped the model. Keep a separate validation part for tuning and use the test part once.</p></details>

@@ -20,6 +20,10 @@ method in `skills/`; the install script and the example support it.
 | learner profile | The saved answers about how a learner likes to work, reused for every course | learning style, persona |
 | learner brief | The goal and starting point for one course, at the top of its README | requirements |
 | style preset | The colours, fonts and spacing for one field, as tokens | theme pack, skin |
+| site | The public pages about the course factory, built from `site/content/` | app, portal |
+| preset page | The site's example course page for one style preset | demo, template page |
+| staging | The copy of the site that a merge deploys first, hidden from search engines | preview, test server |
+| prod | The public copy of the site, which only takes a build that passed on staging | live |
 | quiz | Questions with hidden answers | test, exam |
 | check | One question or command that shows an idea landed | assessment |
 
@@ -31,3 +35,5 @@ method in `skills/`; the install script and the example support it.
 - Answers stay hidden until the reader opens them.
 - A Markdown course has the headings in `templates/`, whatever the learner profile says.
 - The learner is never labelled with a learning style.
+- Every style preset has exactly one preset page.
+- Prod takes only a build that passed the staging check.

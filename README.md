@@ -111,11 +111,18 @@ examples/git-basics/    a small course made with them
 docs/                   the pipeline picture and the research
 scripts/check.sh        privacy scan and test install
 scripts/check-output.sh checks a generated course
+site/                   the website's pages and its build script
+deploy/                 how the website is put on a server
+tests/                  tests for the site build
 install.sh              installer
 CONTEXT.md              the words the skills use
 ```
 
-Run `scripts/check.sh` before you send a change.
+## Contributing / CI
+
+Run `scripts/check.sh` and `python3 -m unittest discover -s tests` before you send a change. CI runs both on every
+pull request and push, along with the example course check and the site build with its link check. A merge to
+`main` deploys a staging copy of the site, and the public site only takes a build that passed there.
 
 ## License
 

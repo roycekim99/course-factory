@@ -1,0 +1,91 @@
+# Checks on every pull request and push. A merge to main deploys staging and checks it. Prod takes the same
+# build, by running this workflow with its commit id or by pushing a promote-* tag on that commit.
+# Settings, per repository: variables RUNNER, STAGING_URL, PROD_URL; secrets DEPLOY_SSH_KEY,
+# DEPLOY_KNOWN_HOSTS, DEPLOY_TARGET (user@host). The runner has no node, so checkout is plain git.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+    tags: ["promote-*"]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit already checked on staging, to promote to prod
+        required: true
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
+    runs-on: ${{ vars.RUNNER }}
+    steps:
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git -c http.extraHeader="Authorization: token $TOKEN" fetch -q "${{ github.server_url }}/${{ github.repository }}.git" "${{ github.ref }}"
+          git checkout -q "${{ github.sha }}"
+      - name: Privacy scan and test install into a temp folder
+        run: scripts/check.sh
+      - name: The example course matches the template
+        run: scripts/check-output.sh examples/git-basics
+      - name: Site tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Build the site and check links
+        run: python3 site/build.py
+
+  staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ${{ vars.RUNNER }}
+    steps:
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git -c http.extraHeader="Authorization: token $TOKEN" fetch -q "${{ github.server_url }}/${{ github.repository }}.git" "${{ github.ref }}"
+          git checkout -q "${{ github.sha }}"
+      - name: Deploy staging and check it
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+          URL: ${{ vars.STAGING_URL }}
+          SHA: ${{ github.sha }}
+        run: |
+          d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+          (umask 077; printf '%s\n' "$KEY" > "$d/key"; printf '%s\n' "$KNOWN" > "$d/known")
+          on_host() { ssh -i "$d/key" -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile="$d/known" "$TARGET" "$@"; }
+          release=/opt/course-factory/releases/$SHA
+          git archive HEAD | on_host "mkdir -p $release && tar -x -C $release"
+          on_host "$release/deploy/deploy.sh staging $SHA"
+          deploy/check.sh "$URL" "$SHA" staging
+          on_host "touch $release/.staging-ok"
+
+  promote:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/promote-')
+    runs-on: ${{ vars.RUNNER }}
+    steps:
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git -c http.extraHeader="Authorization: token $TOKEN" fetch -q "${{ github.server_url }}/${{ github.repository }}.git" "${{ github.ref }}"
+          git checkout -q "${{ github.sha }}"
+      - name: Deploy the staged build to prod and check it
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+          URL: ${{ vars.PROD_URL }}
+          SHA: ${{ inputs.sha || github.sha }}
+        run: |
+          case "$SHA" in *[!0-9a-f]*|"") echo "not a commit sha" >&2; exit 2 ;; esac
+          d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+          (umask 077; printf '%s\n' "$KEY" > "$d/key"; printf '%s\n' "$KNOWN" > "$d/known")
+          on_host() { ssh -i "$d/key" -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile="$d/known" "$TARGET" "$@"; }
+          on_host "/opt/course-factory/releases/$SHA/deploy/deploy.sh prod $SHA"
+          deploy/check.sh "$URL" "$SHA" prod
