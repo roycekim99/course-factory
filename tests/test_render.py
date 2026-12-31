@@ -1,7 +1,4 @@
 """The render step: a course folder in, a course site out."""
-import contextlib
-import io
-import re
 import shutil
 import socket
 import subprocess

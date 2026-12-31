@@ -290,7 +290,7 @@ def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str],
     can_do = " ".join(x.strip() for x in intro if x.strip())
     lede = md.inline(f"You build: {ch['build']}") if ch["build"] else ""
     pages = {f"ch{num:02d}": page(meta(ch["title"], lede, [md.inline(can_do)] if can_do else []),
-                                  [section(h, l) for h, l in opening])}
+                                  [section(h, b) for h, b in opening])}
     nodes: list[dict] = []
 
     def add(title: str, body: str) -> None:
@@ -313,7 +313,7 @@ def chapter_pages(md: Markdown, ch: dict, sources: str) -> tuple[dict[str, str],
         title = "Put it together and take the quiz"
         add(title, page(meta(title, "The whole chapter once more, then the project and the quiz without looking.",
                              ["finish the chapter project on your own", "answer the chapter quiz"], "Finish and quiz"),
-                        [section(h, l) for h, l in finish]))
+                        [section(h, b) for h, b in finish]))
     ch["steps"] = [n["id"] for n in nodes]
     return pages, nodes
 
@@ -351,7 +351,7 @@ def convert(folder: pathlib.Path, out: pathlib.Path) -> dict:
 
     title = plain(title) or folder.name
     lede, rest = lead(md.blocks(intro))
-    others = [(slug(h), plain(h), md.blocks(l)) for h, l in sections
+    others = [(slug(h), plain(h), md.blocks(b)) for h, b in sections
               if h not in ("Learner brief", "Table of contents", "Questions and their home chapter", "Sources")]
     about = {"title": title, "description": title, "lede": lede}
     index = page(about, others) + safe(rest) + "\n<!-- start -->\n<!-- parts -->\n"
